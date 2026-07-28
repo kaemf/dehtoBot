@@ -1,0 +1,36 @@
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&family=Noto+Sans:ital,wght@0,100..900;1,100..900&display=swap');
+
+.custom-select {
+  display: block;
+  margin: 16px auto;
+  max-width: 300px;
+  width: 100%;
+  color: #666;
+  position: relative;
+}
+
+.custom-select span {
+  display: block;
+  color: #666;
+  font-size: 16px;
+  margin-bottom: 4px;
+}
+
+.custom-select select {
+  appearance: none;
+  width: 100%;
+  padding: 8px 0;
+  font-size: 16px;
+  border: none;
+  border-bottom: 2px solid #666;
+  background: transparent;
+  color: #333;
+  font-family: 'Montserrat';
+  outline: none;
+  cursor: pointer;
+  text-align: center;
+}
+
+.custom-select select:focus {
+  border-color: black;
+}

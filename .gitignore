@@ -7,5 +7,16 @@ dump.rdb
 # Ignore Node.js modules
 node_modules/
 
-# Ignore env
+# Ignore build output
+dist/
+build/
+
+# Ignore env and secrets
 .env
+.env.local
+.env.*.local
+config.env
+credentials.json
+
+# Ignore Claude Code local files
+.claude/
