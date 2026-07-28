@@ -12,7 +12,7 @@ import {
  * інакше відвідувач з попереднім станом побачить поламану вітрину.
  */
 
-const KEY = 'dehto.demo.v3';
+const KEY = 'dehto.demo.v4';
 
 export type DemoState = {
     users: DemoUser[];

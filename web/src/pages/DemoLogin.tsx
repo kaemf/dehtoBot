@@ -19,7 +19,7 @@ const ROLES: Array<{ id: DemoRole; title: string; who: string; can: string }> = 
     {
         id: 'admin',
         title: 'Адміністратор',
-        who: 'Ярослав Волківський',
+        who: 'Марта Ковалевська',
         can: 'Уся школа: люди, ролі, баланси, клуби, зведення',
     },
     {

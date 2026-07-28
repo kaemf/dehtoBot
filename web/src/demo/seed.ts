@@ -97,7 +97,7 @@ const GUESTS: DemoUser[] = [
 ];
 
 const STAFF: DemoUser[] = [
-    { id: 100, name: 'Ярослав Волківський', role: 'admin', username: 'kaemf', number: '+380501234567' },
+    { id: 100, name: 'Марта Ковалевська', role: 'admin', username: 'marta_k', number: '+380501234567' },
     { id: 101, name: 'Ірина Козак', role: 'admin', username: 'iryna_k', number: '+380501234568' },
     { id: 102, name: 'Павло Остапчук', role: 'student', username: 'pavlo_o', number: '+380501234569',
       system_role: 'worker', individual_count: 0 },

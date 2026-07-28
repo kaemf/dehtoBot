@@ -36,7 +36,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
           cache-dependency-path: web/package-lock.json
 
@@ -58,7 +58,12 @@ jobs:
       # Без цього Pages проганяє все через Jekyll і викидає теки на _
       - run: touch web/build/.nojekyll
 
+      # enablement вмикає Pages через API і ставить джерелом сам воркфлоу.
+      # Без нього перший запуск падає на «Get Pages site failed: Not Found» —
+      # екшен шукає вже налаштований сайт, а його ще немає.
       - uses: actions/configure-pages@v5
+        with:
+          enablement: true
 
       - uses: actions/upload-pages-artifact@v3
         with:
