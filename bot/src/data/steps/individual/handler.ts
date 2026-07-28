@@ -56,7 +56,7 @@ export default async function Handler(onTextMessage: Message, dbProcess: any) {
         else if (data.text === 'Мої студенти' && userObject!.role === 'teacher'){
             const userData = await dbProcess.ShowOneUser(ctx?.chat?.id ?? -1),
                 students = userData ? userData.registered_students : false;
-            let studentsObjects = [];
+            const studentsObjects = [];
 
             if (students && students.length){
                 for (let i = 0; i < students.length; i++){
@@ -178,7 +178,7 @@ export default async function Handler(onTextMessage: Message, dbProcess: any) {
                         ...(trialLessons?.length ? trialLessons : [])
                     ].filter((lesson: any) => Object.keys(lesson).length));
 
-                    let lastDateLoop = '', lessonProcess: IndividualArray = {}
+                    const lastDateLoop = '', lessonProcess: IndividualArray = {}
 
                     for (let i = 0; i < lessons.length; i++){
                         if (lastDateLoop === lessons[i]!.date) continue;
@@ -241,7 +241,7 @@ export default async function Handler(onTextMessage: Message, dbProcess: any) {
                         ...(trialLessons?.length ? trialLessons : [])
                     ].filter((lesson: any) => Object.keys(lesson).length));
 
-                    let lastDateLoop = '', lessonProcess: IndividualArray = {};
+                    const lastDateLoop = '', lessonProcess: IndividualArray = {};
 
                     for (let i = 0; i < lessons.length; i++){
                         if (lastDateLoop === lessons[i]!.date) continue;
@@ -309,7 +309,7 @@ export default async function Handler(onTextMessage: Message, dbProcess: any) {
         }
         else if (data.text === 'Наші викладачі' && (userObject!.role === 'admin' || userObject!.role === 'developer')){
             const teachers = await dbProcess.ShowAllUsers();
-            let teachersKeyboard = [];
+            const teachersKeyboard = [];
 
             for (let i = 0; i < teachers.length; i++){
                 if (teachers[i].role === 'teacher'){

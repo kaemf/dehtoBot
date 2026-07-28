@@ -1,0 +1,250 @@
+/*
+ * Екран входу.
+ *
+ * Композиція повторює логотип: величезний вордмарк, під ним крихітна мітка,
+ * і все це в порожнечі чорного поля. Форма навмисно вужча за лого — щоб
+ * першим читався бренд, а не поля вводу.
+ */
+
+.login {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100dvh;
+    padding: var(--sp-6) var(--sp-4);
+    padding-top: max(var(--sp-6), env(safe-area-inset-top));
+    padding-bottom: max(var(--sp-6), env(safe-area-inset-bottom));
+    overflow: hidden;
+}
+
+/* Розсіяне світло за панеллю — те саме halo, тільки в масштабі екрана */
+.login__glow {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: min(760px, 120vw);
+    height: min(760px, 120vw);
+    transform: translate(-50%, -65%);
+    background: radial-gradient(
+        circle,
+        rgba(255, 255, 255, 0.07) 0%,
+        rgba(255, 255, 255, 0.02) 38%,
+        transparent 68%
+    );
+    pointer-events: none;
+}
+
+.login__panel {
+    position: relative;
+    width: 100%;
+    max-width: 380px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-7);
+}
+
+.login__header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--sp-4);
+    text-align: center;
+}
+
+.login__eyebrow {
+    color: var(--fg-mute);
+}
+
+.login__action {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-4);
+}
+
+.login__error {
+    align-items: flex-start;
+    line-height: var(--lh-data);
+    text-wrap: pretty;
+}
+
+.login__error svg {
+    flex-shrink: 0;
+    margin-top: 0.2em;
+}
+
+/*
+ * Підказка про незаданий Client ID. Навмисно НЕ flex: усередині є інлайнові
+ * <code>, і у flex-контейнері кожен вузол став би окремим елементом рядка.
+ */
+.login__setup {
+    padding: var(--sp-3) var(--sp-4);
+    background: var(--bg-zone);
+    border: 1px solid var(--rule-ctrl);
+    border-radius: 0;
+    font-size: var(--t-meta);
+    line-height: var(--lh-data);
+    color: var(--fg-dim);
+    text-wrap: pretty;
+}
+
+/* Блок локального входу. Навмисно відокремлений рамкою і міткою DEV,
+ * щоб його не сплутати зі справжнім входом. */
+.login__dev {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-3);
+    padding: var(--sp-4);
+    border: 1px dashed var(--rule-ctrl);
+    border-radius: 0;
+}
+
+.login__dev-label {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+    font-size: var(--t-meta);
+    font-weight: var(--w-mono-b);
+    color: var(--fg-dim);
+}
+
+.login__dev-row {
+    display: flex;
+    gap: var(--sp-2);
+}
+
+.login__dev-row .input {
+    flex: 1;
+    min-width: 0;
+}
+
+.login__dev-row .btn {
+    height: 44px;
+    flex-shrink: 0;
+}
+
+.login__dev code {
+    font-family: var(--f-mono);
+    font-size: 0.95em;
+    color: var(--fg-dim);
+    white-space: nowrap;
+}
+
+.login__setup code {
+    font-family: var(--f-mono);
+    font-size: 0.95em;
+    color: var(--fg);
+    white-space: nowrap;
+}
+
+.login__footnote {
+    font-size: var(--t-meta);
+    line-height: var(--lh-data);
+    color: var(--fg-mute);
+    text-align: center;
+    text-wrap: pretty;
+}
+
+/* Стан перевірки збереженої сесії */
+.login__pending {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--sp-5);
+}
+
+.login__pending-text {
+    font-size: var(--t-data);
+    color: var(--fg-mute);
+}
+
+/* ============================ Демо: вибір ролі ============================
+ * Замість поля з id — три великі цілі. Відвідувач вітрини не має вводити
+ * нічого: він обирає, чиїми очима подивитись.
+ */
+
+.login__panel--demo {
+    max-width: 480px;
+}
+
+.roles {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-2);
+}
+
+.role {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-2);
+    width: 100%;
+    padding: var(--sp-4);
+    background: var(--bg-zone);
+    border: var(--line) solid var(--rule-ctrl);
+    color: var(--fg);
+    text-align: left;
+    cursor: pointer;
+    transition:
+        background-color var(--d-1) var(--ease),
+        border-color var(--d-1) var(--ease);
+}
+
+.role:hover:not(:disabled) {
+    background: var(--bg-raised);
+    border-color: var(--fg);
+}
+
+.role:disabled {
+    cursor: progress;
+    opacity: 0.55;
+}
+
+.role__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-3);
+}
+
+.role__title {
+    font-family: var(--f-display);
+    font-size: var(--t-h3);
+    font-weight: var(--w-display-max);
+    letter-spacing: var(--tr-display);
+    word-spacing: var(--ws-display);
+    text-transform: uppercase;
+}
+
+.role__arrow {
+    color: var(--fg-mute);
+    transition: transform var(--d-1) var(--ease);
+}
+
+.role:hover:not(:disabled) .role__arrow {
+    transform: translateX(3px);
+    color: var(--fg);
+}
+
+.role__who {
+    font-size: var(--t-data);
+    color: var(--fg-dim);
+}
+
+.role__can {
+    font-size: var(--t-meta);
+    line-height: var(--lh-data);
+    color: var(--fg-mute);
+    text-wrap: pretty;
+}
+
+.login__demo-note {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-3);
+    align-items: flex-start;
+    padding-top: var(--sp-4);
+    border-top: var(--line) solid var(--rule);
+}

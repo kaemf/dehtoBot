@@ -7,8 +7,10 @@
     "dev": "ts-node src/main.ts",
     "build": "tsc",
     "start": "node dist/main.js",
-    "prod": "yarn build && yarn start",
-    "lint": "eslint . --ext .ts"
+    "prod": "npm run build && npm start",
+    "lint": "eslint . --ext .ts",
+    "lint:fix": "eslint . --ext .ts --fix",
+    "format": "prettier --write \"src/**/*.ts\""
   },
   "devDependencies": {
     "@types/cors": "^2.8.18",
@@ -25,13 +27,12 @@
   "dependencies": {
     "@prisma/client": "^4.11.0",
     "axios": "^1.5.1",
-    "bcryptjs": "^3.0.2",
     "cors": "^2.8.5",
-    "dehto-bot": "file:",
     "dotenv": "^16.0.3",
     "express": "^4.18.2",
     "googleapis": "^113.0.0",
     "got": "^14.2.1",
+    "jose": "^6.2.4",
     "jsonwebtoken": "^9.0.2",
     "mongodb": "^6.1.0",
     "node-schedule": "^2.1.1",

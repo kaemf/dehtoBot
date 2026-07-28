@@ -78,7 +78,7 @@ export default async function StudentHandler(onTextMessage: Message, dbProcess: 
                 
                 case "Перевести до іншого викладача":
                     const AllUsers = await dbProcess.ShowAllUsers();
-                    let keyboardTeacher = []
+                    const keyboardTeacher = []
 
                     for (let i = 0; i < AllUsers.length; i++){
                         if (AllUsers[i].role === 'teacher' && AllUsers[i].id !== User?.teacher){

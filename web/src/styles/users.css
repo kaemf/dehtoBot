@@ -1,0 +1,117 @@
+/* Розділ на всю висоту: пошук і лічильник фіксовані, таблиця забирає решту */
+.users {
+    display: grid;
+    grid-template-rows: auto auto minmax(0, 1fr);
+    gap: var(--sp-3);
+    height: 100%;
+}
+
+.users .table-wrap {
+    min-height: 0;
+    overflow-y: auto;
+}
+
+.users__search {
+    display: flex;
+    gap: var(--sp-2);
+    flex-wrap: wrap;
+}
+
+.users__search .input {
+    flex: 1;
+    min-width: 220px;
+}
+
+.users__search .btn {
+    height: 44px;
+    flex-shrink: 0;
+}
+
+.users__meta {
+    font-size: var(--t-meta);
+    color: var(--fg-mute);
+}
+
+.users__name {
+    display: block;
+    max-width: 22ch;
+    font-weight: var(--w-mono);
+}
+
+.users__actions {
+    text-align: right;
+    white-space: nowrap;
+}
+
+.users__row-skeleton {
+    display: block;
+    height: 40px;
+    width: 100%;
+}
+
+/* ============================ Картки на вузькому екрані ============================
+ * Таблиця з шести колонок нижче 820px не вміщається без горизонтального
+ * скролу. Замість того щоб ламати таблицю на блоки (це знімає табличну
+ * семантику для скрінрідера), рендериться інша форма — список карток.
+ *
+ * Дані всередині — <dl>: пара «назва поля / значення» описується саме так.
+ */
+
+.cards {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-2);
+    overflow-y: auto;
+    min-height: 0;
+}
+
+.card-row {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-3);
+    padding: var(--sp-3);
+    background: var(--bg-zone);
+    border: var(--line) solid var(--rule);
+    animation: rise var(--d-3) var(--ease) both;
+    animation-delay: calc(var(--i, 0) * var(--stagger));
+}
+
+.card-row__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-3);
+}
+
+.card-row__name {
+    font-size: var(--t-body);
+    color: var(--fg);
+}
+
+/* Три факти в ряд: підпис зверху дрібним, значення знизу */
+.card-row__facts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--sp-3);
+    padding: var(--sp-3) 0;
+    border-top: var(--line) solid var(--rule);
+    border-bottom: var(--line) solid var(--rule);
+}
+
+.card-row__fact {
+    min-width: 0;
+}
+
+.card-row__fact dd {
+    margin: var(--sp-1) 0 0;
+    font-size: var(--t-data);
+    color: var(--fg-dim);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .card-row {
+        animation: none;
+    }
+}

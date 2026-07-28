@@ -1,0 +1,25 @@
+/* Проміжні екрани: завантаження сесії та відмова в доступі */
+
+.gate {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--sp-4);
+    min-height: 100dvh;
+    padding: var(--sp-6) var(--sp-4);
+    text-align: center;
+}
+
+.gate__title {
+    font-size: var(--t-h2);
+    font-weight: var(--w-display-max);
+    letter-spacing: var(--tr-display);
+}
+
+.gate__text {
+    max-width: 46ch;
+    font-size: var(--t-data);
+    color: var(--fg-dim);
+    text-wrap: pretty;
+}

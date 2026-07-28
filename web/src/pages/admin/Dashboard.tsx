@@ -1,124 +1,126 @@
-import { useEffect, useState } from 'react';
-import '../../assets/adminDashboard.css';
-import AddMenu from './micro/AddMenu';
-import DashboardHeader from './micro/DashboardHeader';
-import { useNavigate } from 'react-router-dom';
+import { useCallback, useEffect, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import AppShell, { ShellNavGroup } from '../../components/AppShell';
+import OverviewSection from './sections/OverviewSection';
+import UsersSection from './sections/UsersSection';
+import TeachersSection from './sections/TeachersSection';
+import ClubsSection from './sections/ClubsSection';
+import NotifySection from './sections/NotifySection';
+import SupportSection from '../portal/SupportSection';
 import GetNameAndRoleHandler from '../../helpers/GetNameAndRole';
-import GetLessonsCountHandler from '../../helpers/GetLessonsCount';
-import Graph from './micro/Graph';
-import GetRolesCountHandler from '../../helpers/GetRolesCount';
-import GetDeTaskAndSupportCountHandler from '../../helpers/GetDeTaskAndSupportCount';
-import Modal from './micro/Modal';
+import { clubsApi, meApi, usersApi } from '../../api/client';
+import '../../styles/dashboard.css';
+
+const TITLES: Record<string, { title: string; subtitle: string }> = {
+    overview: { title: 'Огляд', subtitle: 'Що відбувається в школі зараз' },
+    users: { title: 'Користувачі', subtitle: 'Ролі, баланс, доступи' },
+    teachers: { title: 'Викладачі', subtitle: 'Склад і закріплені студенти' },
+    clubs: { title: 'Розмовні клуби', subtitle: 'Розклад і місця' },
+    notify: { title: 'Сповіщення', subtitle: 'Розсилка в Telegram' },
+    support: { title: 'Служба турботи', subtitle: 'Відкриті звернення учнів' },
+};
 
 export default function AdminDashboard() {
-  const [name, setName] = useState('User');
-  const [role, setRole] = useState('user');
-  const [lessonsCount, setLessonsCount] = useState([
-    { name: 'Класичні Індивідуальні', value: 0 },
-    { name: 'Пробні Індивідуальні', value: 0 },
-    { name: 'Клубні', value: 0 }
-  ]);
-  const [users, setUsers] = useState([
-    { name: 'Гості', value: 0 },
-    { name: 'Студенти', value: 0 },
-    { name: 'Викладачі', value: 0 },
-    { name: 'Адміністратори', value: 0 },
-    { name: 'Сапортери', value: 0 },
-  ]);
-  const [deTaskCountAndSupportChannelsCount, setTaskCountAndSupportChannelsCount] = useState([
-    { name: 'деТаски', value: 0 },
-    { name: 'Сапорт канали', value: 0 },
-  ])
-  const navigate = useNavigate();
+    const [name, setName] = useState('');
+    const [role, setRole] = useState('');
+    const [toast, setToast] = useState('');
+    const [counts, setCounts] = useState<{ users?: number; clubs?: number }>({});
+    const [selfId, setSelfId] = useState(0);
 
-  useEffect(() => {
-    const getNameAndRole = async () => {
-      try{
-        const response = await GetNameAndRoleHandler();
-        if (response) {
-          setName(response.name);
-          setRole(response.role);
-        } else navigate('/login');
-      } catch (error) {
-        console.error('Error verifying token', error);
+    const [searchParams, setSearchParams] = useSearchParams();
+    const navigate = useNavigate();
+
+    const section = searchParams.get('section') ?? 'overview';
+
+    const onAuthError = useCallback(() => {
+        localStorage.removeItem('token');
         navigate('/login');
-      }
-    }
+    }, [navigate]);
 
-    const getLessonsCount = async () => {
-      try{
-        const response = await GetLessonsCountHandler();
-        if (response) {
-          setLessonsCount(response);
-        } else navigate('/login');
-      } catch (error) {
-        console.error('Error verifying token', error);
-        navigate('/login');
-      }
-    }
+    useEffect(() => {
+        const load = async () => {
+            const response = await GetNameAndRoleHandler();
 
-    const getRolesCount = async () => {
-      try{
-        const response = await GetRolesCountHandler();
-        if (response) {
-          setUsers(response);
-        } else navigate('/login');
-      } catch (error) {
-        console.error('Error verifying token', error);
-        navigate('/login');
-      }
-    }
+            if (!response) return onAuthError();
 
-    const getDeTaskCount = async () => {
-      try{
-        const response = await GetDeTaskAndSupportCountHandler();
-        if (response) {
-          setTaskCountAndSupportChannelsCount(response);
-        } else navigate('/login');
-      } catch (error) {
-        console.error('Error verifying token', error);
-        navigate('/login');
-      }
-    }
+            setName(response.name);
+            setRole(response.role);
 
-    getDeTaskCount();
-    getRolesCount();
-    getLessonsCount();
-    getNameAndRole();
-  }, []);
+            // Свій id потрібен службі турботи, щоб відрізняти свої репліки
+            meApi.get().then((me) => setSelfId(me.id)).catch(() => undefined);
 
-  const exitHandler = () => {
-    localStorage.removeItem('token');
-    navigate('/login');
-  }
+            // Лічильники в навігації: скільки записів чекає в кожному розділі
+            const [users, clubs] = await Promise.all([
+                usersApi.all().catch(() => null),
+                clubsApi.list().catch(() => null),
+            ]);
 
-  return (
-    <div className="admin-container">
-      <Modal/>
-      <DashboardHeader/>
+            setCounts({ users: users?.length, clubs: clubs?.length });
+        };
 
-      <div className="admin-content">
-        <AddMenu/>
+        load();
+    }, [onAuthError]);
 
-        <div className="user-info">
-          <div className="avatar">
-            <div className="avatar-placeholder">{name[0]}</div>
-          </div>
-          <div className="user-data-and-logout">
-            <div className="user-data">
-              <div className="user-name">{name}</div>
-              <div className="user-role">{role}</div>
+    useEffect(() => {
+        if (!toast) return;
+
+        const timer = setTimeout(() => setToast(''), 4000);
+
+        return () => clearTimeout(timer);
+    }, [toast]);
+
+    const groups: ShellNavGroup[] = [
+        {
+            title: 'Школа',
+            items: [
+                { id: 'overview', label: 'Огляд' },
+                { id: 'clubs', label: 'Розмовні клуби', count: counts.clubs },
+            ],
+        },
+        {
+            title: 'Люди',
+            items: [
+                { id: 'users', label: 'Користувачі', count: counts.users },
+                { id: 'teachers', label: 'Викладачі' },
+            ],
+        },
+        {
+            title: 'Звʼязок',
+            items: [
+                { id: 'support', label: 'Служба турботи' },
+                { id: 'notify', label: 'Сповіщення' },
+            ],
+        },
+    ];
+
+    const meta = TITLES[section] ?? TITLES.overview;
+
+    return (
+        <>
+            <AppShell
+                groups={groups}
+                active={section}
+                onSelect={(id) => setSearchParams(id === 'overview' ? {} : { section: id })}
+                userName={name}
+                userRole={role}
+                workspace="Адмінка"
+                onLogout={() => { localStorage.removeItem('token'); navigate('/login'); }}
+                title={meta.title}
+                subtitle={meta.subtitle}
+            >
+                <div className="section-swap" key={section}>
+                    {section === 'overview' && <OverviewSection onAuthError={onAuthError} />}
+                    {section === 'users' && <UsersSection onAuthError={onAuthError} notify={setToast} />}
+                    {section === 'teachers' && <TeachersSection onAuthError={onAuthError} notify={setToast} />}
+                    {section === 'clubs' && <ClubsSection notify={setToast} />}
+                    {section === 'notify' && <NotifySection notify={setToast} />}
+                    {section === 'support' && <SupportSection staff selfId={selfId} notify={setToast} />}
+                </div>
+            </AppShell>
+
+            <div className="toast-slot" aria-live="polite" role="status">
+                {toast && <div className="toast">{toast}</div>}
             </div>
-            <div className="logout-button" onClick={exitHandler}>Вийти</div>
-          </div>
-        </div>
-
-        <div className="card">
-          <Graph width={350} height={350} fontSize={24} data={lessonsCount} title="Заплановані заняття" ifEmptyMessage="Немає запланованих занять"/>
-          <Graph width={350} height={350} fontSize={24} data={users} title="Користувачі" ifEmptyMessage="Користувачі відсутні"/>
-          <Graph width={350} height={350} fontSize={24} data={deTaskCountAndSupportChannelsCount} title="Активні деТаски та Сапорт канали" ifEmptyMessage="Активні завдання відстуні"/>
-        </div>
-      </div>
-    </div>
-  );
+        </>
+    );
 }

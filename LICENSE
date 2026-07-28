@@ -1,0 +1,127 @@
+DEHTO — ПРОПРИЕТАРНАЯ ЛИЦЕНЗИЯ
+PROPRIETARY LICENSE — ALL RIGHTS RESERVED
+
+Copyright (c) 2023–2026 Ярослав Волковский. Все права защищены.
+
+Это не открытая лицензия. Публикация исходного кода не делает его свободным.
+Всё, что прямо не разрешено ниже, — запрещено.
+
+================================================================================
+РУССКАЯ ВЕРСИЯ (имеет преимущественную силу)
+================================================================================
+
+1. СТОРОНЫ
+
+   Автор и правообладатель кода — Волковский Ярослав (далее «Автор»).
+
+   Заказчик и владелец языковой школы dehto — Дмитрий Егунов (далее
+   «Заказчик»). Заказчику принадлежат название, логотип и прочие обозначения
+   школы dehto, а также данные её учеников и преподавателей; настоящая
+   лицензия на них не распространяется.
+
+2. ПРОИСХОЖДЕНИЕ КОДА
+
+   Настоящая версия основана на предыдущей версии продукта, созданной Автором
+   для Заказчика, и переработана Автором самостоятельно — с иной архитектурой
+   и с расчётом на применение за пределами исходной предметной области.
+
+   Право использовать предыдущую версию в портфолио Автора и дорабатывать её
+   предоставлено Автору по договорённости между Заказчиком и Автором.
+
+3. ЧТО РАЗРЕШЕНО
+
+   Любому лицу разрешается просматривать, читать и изучать этот код
+   исключительно в ознакомительных и оценочных целях — в том числе для оценки
+   квалификации Автора.
+
+4. ЧТО ЗАПРЕЩЕНО
+
+   Без предварительного письменного разрешения Автора запрещается:
+
+   а) любое коммерческое использование кода, полностью или частично.
+      Коммерческим считается в том числе внутреннее использование внутри
+      организации — независимо от того, продаётся ли продукт третьим лицам и
+      извлекается ли прибыль напрямую;
+
+   б) воспроизведение, копирование, распространение и публикация кода;
+
+   в) создание производных произведений, включая перевод на другие языки
+      программирования и переработку в составе иного продукта;
+
+   г) использование кода или его частей для обучения моделей машинного
+      обучения;
+
+   д) удаление или изменение сведений об авторстве и настоящей лицензии.
+
+5. ОТСУТСТВИЕ ГАРАНТИЙ
+
+   Код предоставляется «как есть», без каких-либо гарантий, явных или
+   подразумеваемых, включая гарантии пригодности для конкретных целей.
+   Автор не несёт ответственности за любой ущерб, возникший в связи с
+   использованием кода.
+
+6. ЛИЦЕНЗИРОВАНИЕ НА ИНЫХ УСЛОВИЯХ
+
+   Права, выходящие за рамки раздела 3, предоставляются только по отдельному
+   письменному соглашению с Автором.
+
+================================================================================
+ENGLISH VERSION (informative translation)
+================================================================================
+
+In case of any discrepancy, the Russian text above prevails.
+
+1. PARTIES
+
+   The author and copyright holder of the source code is Yaroslav Volkovskyi
+   (the "Author").
+
+   The client and owner of the dehto language school is Dmytro Yehunov (the
+   "Client"). The dehto name, logo and other brand assets, as well as the data
+   of its students and teachers, belong to the Client and are not covered by
+   this license.
+
+2. ORIGIN
+
+   This version is based on an earlier version of the product created by the
+   Author for the Client, and has been independently reworked by the Author,
+   with a different architecture and intended for use beyond the original
+   problem domain.
+
+   The Author's right to include the earlier version in their portfolio and to
+   develop it further was granted by agreement between the Client and the
+   Author.
+
+3. PERMITTED
+
+   Any person may view, read and study this source code for evaluation and
+   educational purposes only, including assessment of the Author's skills.
+
+4. PROHIBITED
+
+   Without prior written permission from the Author, the following are
+   prohibited:
+
+   (a) any commercial use of the code, in whole or in part. This includes
+       internal use within an organization, regardless of whether the product
+       is sold to third parties or generates revenue directly;
+
+   (b) reproduction, copying, distribution and publication of the code;
+
+   (c) creation of derivative works, including translation into other
+       programming languages and incorporation into another product;
+
+   (d) use of the code or any part of it to train machine learning models;
+
+   (e) removal or alteration of authorship notices and of this license.
+
+5. NO WARRANTY
+
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY CLAIM, DAMAGES OR
+   OTHER LIABILITY ARISING FROM THE USE OF THE SOFTWARE.
+
+6. OTHER TERMS
+
+   Rights beyond Section 3 are granted only under a separate written agreement
+   with the Author.

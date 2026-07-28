@@ -3,6 +3,16 @@ import ReactDOM from 'react-dom/client';
 import './index.css';
 import App from './App';
 import reportWebVitals from './reportWebVitals';
+import { DEMO_MODE } from './config';
+
+/*
+ * У демо-збірці бекенда немає: адаптер axios відповідає з localStorage.
+ * Ставиться до першого рендера, щоб жоден запит не встиг піти в мережу.
+ */
+if (DEMO_MODE) {
+  // eslint-disable-next-line @typescript-eslint/no-var-requires
+  require('./demo/adapter').installDemoBackend();
+}
 
 const root = ReactDOM.createRoot(
   document.getElementById('root') as HTMLElement

@@ -3,6 +3,10 @@ import { ConvertToPrice } from "../process/convertPaymentPerLesson";
 
 const script = {
   errorException: {
+    internalError: `ой лишенько.. щось пішло не так з нашого боку 🥲
+
+спробуйте, будь ласка, ще раз або поверніться в меню командою /start`,
+
     chooseFunctionError: `трясця..
 
 тут просто потрібно натиснути одну із кнопочок знизу. оберіть функцію, будь ласка🥹`,
@@ -111,7 +115,7 @@ ${priceSingle} uah / 60 хв. цей пакет включає ${countOfLessons}
   teacherOnHour: {
     greeting: "вітаю! я - ваш особистий вчитель на годину з dehto. підкажи, як до вас звертатися?☺️",
 
-    whatALovelyName: (name: string) => `${name}! яке прекрасне ім’я🥹 залиште номер телефону, щоб вчитель dehto зв\'язався із вами`,
+    whatALovelyName: (name: string) => `${name}! яке прекрасне ім’я🥹 залиште номер телефону, щоб вчитель dehto зв'язався із вами`,
 
     whatsTheProblem: "підкажіть, будь ласка, з яким рівнем у вас виникли труднощі?",
 

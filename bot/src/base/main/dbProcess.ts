@@ -1,8 +1,7 @@
 import { MongoClient, ObjectId } from "mongodb";
 import { Telegram } from "telegraf";
-import { UniversalSingleDataProcess, formatDateWithTime } from "../../data/process/dateAndTimeProcess"
+import { UniversalSingleDataProcess, formatDateWithTime, isValidDateTime } from "../../data/process/dateAndTimeProcess"
 import script from "../../data/general/script";
-import bcrypt from "bcryptjs";
 import dotenv from "dotenv";
 process.env.TZ = 'Europe/Kiev';
 
@@ -16,6 +15,12 @@ export default async function dbProcess(botdb: MongoClient){
         private individualdbLessons = botdb.db('dehtoBDB').collection('individualLessons');
         private liveSupport = botdb.db('dehtoBDB').collection('supportActiveChannels');
         private sentIndividualNotifications = botdb.db('dehtoBDB').collection('sentNotificationIndividualLessons');
+        /*
+         * Історія оплат. Раніше не зберігалась узагалі: рахунок створювався,
+         * баланс поповнювався, а сліду не лишалось — ані учень, ані адмін
+         * не могли подивитись, за що і коли платили.
+         */
+        private payments = botdb.db('dehtoBDB').collection('payments');
 
         async ShowAll() {
             return await this.clubdbLessons.find({}).toArray();
@@ -33,7 +38,7 @@ export default async function dbProcess(botdb: MongoClient){
             await this.clubdbLessons.deleteOne({ _id: new ObjectId(id) });
         }
 
-        async ChangeKeyData(id: Object, key: string, value: string | number | string[] | number[], isClubDB: boolean){
+        async ChangeKeyData(id: object, key: string, value: string | number | string[] | number[], isClubDB: boolean){
             const updateObject = { $set: {} } as { $set: { [key: string]: string | number | string[] | number[] } };
             updateObject.$set[key] = value;
 
@@ -112,6 +117,185 @@ export default async function dbProcess(botdb: MongoClient){
             await this.botdbUsers.updateOne({ id: id }, {$set: {teacher: false, role: 'guest'}});
         }
 
+        /** Записати спробу оплати. Статус оновиться, коли прийде підтвердження. */
+        async CreatePayment(data: {
+            idUser: number, invoiceId: string, amount: number,
+            lessons: number, packet: string, level: string,
+        }) {
+            const doc = {
+                ...data,
+                status: 'pending' as const,
+                createdAt: new Date().toISOString(),
+                paidAt: null as string | null,
+            };
+
+            const result = await this.payments.insertOne(doc);
+
+            return { ...doc, _id: result.insertedId };
+        }
+
+        async GetUserPayments(idUser: number) {
+            return await this.payments.find({ idUser }).sort({ createdAt: -1 }).toArray();
+        }
+
+        async GetAllPayments() {
+            return await this.payments.find({}).sort({ createdAt: -1 }).limit(200).toArray();
+        }
+
+        /**
+         * Підтвердити оплату й нарахувати заняття.
+         *
+         * Ідемпотентно: повторний виклик з тим самим рахунком нічого не додасть.
+         * Це важливо, бо підтвердження може прийти двічі — від вебхука і від
+         * ручної перевірки статусу.
+         */
+        async ConfirmPayment(invoiceId: string) {
+            const payment = await this.payments.findOne({ invoiceId });
+
+            if (!payment) return false;
+            if (payment.status === 'paid') return true;
+
+            await this.payments.updateOne(
+                { invoiceId },
+                { $set: { status: 'paid', paidAt: new Date().toISOString() } },
+            );
+
+            const user = await this.ShowOneUser(payment.idUser);
+
+            if (user) {
+                // Пакет рахується в заняттях, баланс — у хвилинах по 60
+                const minutes = (payment.lessons ?? 0) * 60;
+
+                await this.botdbUsers.updateOne(
+                    { id: payment.idUser },
+                    { $set: { individual_count: (user.individual_count ?? 0) + minutes } },
+                );
+            }
+
+            return true;
+        }
+
+        /*
+         * Вільні слоти викладача на дату.
+         *
+         * Логіка та сама, що в боті: заняття зайняте не тільки на свою
+         * тривалість, а й на півгодини до початку — між уроками має лишатись
+         * проміжок. Без цього веб дозволив би записатись впритул до чужого.
+         */
+        async GetFreeSlots(idTeacher: number, date: string, duration: number) {
+            const all = await this.individualdbLessons.find({ idTeacher, date }).toArray();
+
+            const toMinutes = (t: string) => {
+                const [h, m] = t.split(':').map(Number);
+
+                return (h || 0) * 60 + (m || 0);
+            };
+
+            const busy = all.map((l: any) => {
+                const start = toMinutes(l.time);
+                const len = l.duration ?? 60;
+
+                // 30 хвилин буфера перед заняттям
+                return { from: start - 30, to: start + len };
+            });
+
+            const slots: string[] = [];
+
+            // Робочий день 08:00–21:00, крок 30 хвилин
+            for (let m = 8 * 60; m + duration <= 21 * 60; m += 30) {
+                const overlaps = busy.some((b) => m < b.to && m + duration > b.from);
+
+                if (!overlaps) {
+                    slots.push(`${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`);
+                }
+            }
+
+            return slots;
+        }
+
+        /** Рівень курсу впливає на ціни пакетів */
+        async SetCourseLevel(id: number, level: string) {
+            await this.botdbUsers.updateOne({ id }, { $set: { courseLevel: level } });
+        }
+
+        /* ---------------------------------------------------- Служба турботи
+         * У боті це релей повідомлень через Telegram. Для вебу потрібне
+         * сховище: звернення з переліком повідомлень усередині.
+         */
+
+        async CreateSupportRequest(idUser: number, topic: string, message: string) {
+            const doc = {
+                idUser,
+                topic,
+                status: 'open' as const,
+                createdAt: new Date().toISOString(),
+                messages: [{ from: idUser, text: message, at: new Date().toISOString() }],
+                messageIDs: [] as number[],
+            };
+
+            const result = await this.liveSupport.insertOne(doc);
+
+            return { ...doc, _id: result.insertedId };
+        }
+
+        async GetUserSupportRequests(idUser: number) {
+            return await this.liveSupport.find({ idUser }).sort({ createdAt: -1 }).toArray();
+        }
+
+        async GetOpenSupportRequests() {
+            return await this.liveSupport.find({ status: 'open' }).sort({ createdAt: -1 }).toArray();
+        }
+
+        async AddSupportMessage(id: ObjectId, from: number, text: string) {
+            await this.liveSupport.updateOne(
+                { _id: id },
+                { $push: { messages: { from, text, at: new Date().toISOString() } } } as any,
+            );
+        }
+
+        async CloseSupportRequest(id: ObjectId) {
+            await this.liveSupport.updateOne({ _id: id }, { $set: { status: 'closed' } });
+        }
+
+        /* ------------------------------------------------------------ Клуби */
+
+        /** Записати на клуб зі зменшенням кількості вільних місць */
+        async JoinClub(idUser: number, idClub: ObjectId) {
+            const club = await this.clubdbLessons.findOne({ _id: idClub });
+
+            if (!club) return 'not_found';
+            if (club.count <= 0) return 'no_seats';
+            if (await this.HasThisClubUser(idUser, idClub)) return 'already';
+
+            await this.WriteNewClubToUser(idUser, idClub);
+            await this.clubdbLessons.updateOne({ _id: idClub }, { $inc: { count: -1 } });
+
+            return 'success';
+        }
+
+        async LeaveClub(idUser: number, idClub: ObjectId) {
+            if (!(await this.HasThisClubUser(idUser, idClub))) return 'not_joined';
+
+            await this.DeleteClubFromUser(idUser, idClub);
+            await this.clubdbLessons.updateOne({ _id: idClub }, { $inc: { count: 1 } });
+
+            return 'success';
+        }
+
+        /** Клуби, на які записаний користувач */
+        async GetUserClubs(idUser: number) {
+            const user = await this.ShowOneUser(idUser);
+            const raw = user?.recordClubs;
+
+            if (!raw) return [];
+
+            const ids = raw.toString().split(',').filter(Boolean)
+                .filter((x: string) => ObjectId.isValid(x))
+                .map((x: string) => new ObjectId(x));
+
+            return await this.clubdbLessons.find({ _id: { $in: ids } }).toArray();
+        }
+
         async ShowOneUser(id: number) {
             return await this.botdbUsers.findOne({ id: id });
         }
@@ -134,15 +318,6 @@ export default async function dbProcess(botdb: MongoClient){
             const updateObject = {$set : {
                 number: number,
                 username: username
-            }}
-
-            await this.botdbUsers.updateOne({_id: id}, updateObject);
-        }
-
-        async SetNewPasswordWeb(id: ObjectId, password: string){
-            const hashedPassword = bcrypt.hashSync(password, parseInt(process.env.SALT_ROUNDS!));
-            const updateObject = {$set : {
-                web_p: hashedPassword
             }}
 
             await this.botdbUsers.updateOne({_id: id}, updateObject);
@@ -230,12 +405,12 @@ export default async function dbProcess(botdb: MongoClient){
         async ChangeUserRole(idUser: number, newRole: string){
             const user = await this.ShowOneUser(idUser);
 
-            if (newRole === 'student' || newRole === 'teacher' || newRole === 'admin'){
-                const updateObject = {$set : {
-                    role: newRole
-                }}
+            if (!user) return false;
 
-                await this.botdbUsers.updateOne({_id: user?._id}, updateObject);
+            if (newRole === 'student' || newRole === 'teacher' || newRole === 'admin'){
+                // Роль тепер єдине, що вирішує доступ до вебу: паролів немає,
+                // а authorize() звіряє роль на кожен запит.
+                await this.botdbUsers.updateOne({_id: user._id}, { $set: { role: newRole } });
 
                 return true;
             }
@@ -527,7 +702,7 @@ export default async function dbProcess(botdb: MongoClient){
                 teacherWithTask = await this.ShowOneUser(deTask ? deTask.idTeacher : ''),
                 teacherTasks = teacherWithTask ? teacherWithTask.set_detasks : false;
 
-            let teacherTasksStringVersion = [];
+            const teacherTasksStringVersion = [];
 
             if (teacherTasks){
                 for (let i = 0; i < teacherTasks.length; i++){
@@ -666,7 +841,7 @@ export default async function dbProcess(botdb: MongoClient){
                                 newTeacherStudents = newTeacher!.registered_students ? newTeacher!.registered_students : [];
 
                             if (!newTeacherStudents.includes(user.id) && newTeacher){
-                                let ifEmpty = [];
+                                const ifEmpty = [];
                                 newTeacherStudents ? newTeacherStudents.push(user!.id) : ifEmpty.push(user!.id);
 
                                 const updateObjectTeacher = {$set : {
@@ -806,7 +981,7 @@ export default async function dbProcess(botdb: MongoClient){
                         }
                     }
                     if (teacherHaveThisStudent){
-                        if (new Date(`${date}T${time}`)){
+                        if (isValidDateTime(date, time)){
                             if (duration === 60 || duration === 90 || duration === 30){
                                 let lessonPush = [], lessonTeacherPush = [], actualMCount;
 
@@ -843,7 +1018,7 @@ export default async function dbProcess(botdb: MongoClient){
                             }
                             else throw new Error(`Duration entered is uncorrect (${duration})`);
                         }
-                        else throw new Error(`Date is uncorrect. ${date} and ${time}.\n\nIn system view is ${new Date(`${date}T${time}`)}`);
+                        else throw new Error(`Date is uncorrect. ${date} and ${time}.\n\nIn system view is ${new Date(`${date.replace(/\./g, '-')}T${time}`)}`);
                     }
                     else throw new Error(`Teacher haven't student ${student.name}`);
                 }
@@ -948,7 +1123,7 @@ export default async function dbProcess(botdb: MongoClient){
                             await this.botdbUsers.updateOne({id: teacher.id}, {$set: {set_individual_lessons: set_individual_lessons}});
                             await this.botdbUsers.updateOne({id: student.id}, {$set: {individual_lessons: individual_lessons}});
                         }
-                        else throw new Error('\n\Teacher not found DeleteIndividualLesson()');
+                        else throw new Error('\n\nTeacher not found DeleteIndividualLesson()');
                         await this.botdbUsers.updateOne({id: student.id}, {$set: {individual_count: parseInt(student.individual_count + lesson.duration)}});
                     }
                     else{
@@ -983,7 +1158,7 @@ export default async function dbProcess(botdb: MongoClient){
                         }
                     }
                     if (teacherHaveThisStudent){
-                        if (new Date(`${date}T${time}`)){
+                        if (isValidDateTime(date, time)){
                             const lesson = await this.individualdbLessons.insertOne({
                                 idStudent: idStudent,
                                 idTeacher: idTeacher,
@@ -995,7 +1170,7 @@ export default async function dbProcess(botdb: MongoClient){
 
                             await this.botdbUsers.updateOne({id: idStudent}, {$set: {trial: lesson.insertedId}});
                         }
-                        else throw new Error(`\n\nDate is uncorrect. ${date} and ${time}.\n\nIn system view is ${new Date(`${date}T${time}`)}`);
+                        else throw new Error(`\n\nDate is uncorrect. ${date} and ${time}.\n\nIn system view is ${new Date(`${date.replace(/\./g, '-')}T${time}`)}`);
                     }
                     else throw new Error(`\n\nTeacher haven't student ${student.name}`);
                 }
@@ -1005,7 +1180,7 @@ export default async function dbProcess(botdb: MongoClient){
         }
 
         async GetSpecificIndividualLessons(lessons: ObjectId[]){
-            let object = []
+            const object = []
 
             for (let i = 0; i < lessons.length; i++){
                 object.push(await this.individualdbLessons.findOne({_id: lessons[i]}));
@@ -1078,7 +1253,7 @@ export default async function dbProcess(botdb: MongoClient){
 
         async GetUserTrialLessons(idUser: number){
             const allLessons = await this.individualdbLessons.find({}).toArray();
-            let returnableObject = [];
+            const returnableObject = [];
 
             for (let i = 0; i < allLessons.length; i++){
                 if (allLessons[i].type === 'trial' && (allLessons[i].idStudent === idUser || allLessons[i].idTeacher === idUser)){
@@ -1207,7 +1382,7 @@ export default async function dbProcess(botdb: MongoClient){
                 users = await this.ShowAllUsers();
 
             for (let i = 0; i < lessons.length; i++){
-                let userHaved : string = '\n\n<b>👉Зареєстровані користувачі</b>\n';
+                let userHaved  = '\n\n<b>👉Зареєстровані користувачі</b>\n';
                 const lessonDate = new Date(`${lessons[i].date.replace(/\./g, '-')}T${lessons[i].time}`);
                 if (this.Under40Minutes(lessonDate)){
                     const sentNotificationAboutLessons = await this.sentIndividualNotifications.find({}).toArray();

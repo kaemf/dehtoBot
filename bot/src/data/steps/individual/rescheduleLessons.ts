@@ -20,7 +20,7 @@ export default async function RescheduleLesson(onTextMessage: Message, dbProcess
             ...(userObject?.set_individual_lessons?.length ? await dbProcess.GetSpecificIndividualLessons(userObject?.set_individual_lessons) : []),
             ...(trialLessons?.length ? trialLessons : [])
           ].filter((lesson: any) => Object.keys(lesson).length));
-          let lastDateLoop = '', lessonProcess: IndividualArray = {};
+          const lastDateLoop = '', lessonProcess: IndividualArray = {};
 
           for (let i = 0; i < lessons.length; i++){
             if (lastDateLoop === lessons[i]!.date) continue;
@@ -85,7 +85,7 @@ export default async function RescheduleLesson(onTextMessage: Message, dbProcess
       else{
         if (isDateNoInPast(date[1])){
           const lessons = await dbProcess.ShowAllInvdividualLessons();
-          let activeLessons = [];
+          const activeLessons = [];
   
           for (let i = 0; i < lessons.length; i++){
             if (lessons[i].idTeacher === ctx?.chat?.id && lessons[i].date === date[1]){
@@ -135,7 +135,7 @@ export default async function RescheduleLesson(onTextMessage: Message, dbProcess
 
   onTextMessage('IndividualLessonRescheduleRespondLessonAndGetReason', async(ctx, user, set, data) => {
     const lessons = await dbProcess.ShowAllInvdividualLessons();
-    let activeLessons = [];
+    const activeLessons = [];
 
     for (let i = 0; i < lessons.length; i++){
       if (lessons[i].idTeacher === ctx?.chat?.id && lessons[i].date === user['teacher_reschedule_lesson_date_of_lesson']){
@@ -160,7 +160,7 @@ export default async function RescheduleLesson(onTextMessage: Message, dbProcess
     if (CheckException.BackRoot(data)){
       const date = DateProcess((DateProcessToPresentView(user['teacher_reschedule_lesson_date_of_lesson']))[1]),
         lessons = await dbProcess.ShowAllInvdividualLessons();
-      let activeLessons = [];
+      const activeLessons = [];
 
       for (let i = 0; i < lessons.length; i++){
         if (lessons[i].idTeacher === ctx?.chat?.id && lessons[i].date === date[1]){

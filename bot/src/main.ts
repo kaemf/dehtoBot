@@ -22,9 +22,21 @@ import TeacherHandler from './data/steps/TeacherHandler';
 import DeTask from './data/steps/deTask';
 import CareService from './data/steps/CareService';
 import AdminNotifications from './data/steps/AdminNotifications';
-import Web from './data/steps/Web';
 
 process.env.TZ = 'Europe/Kiev';
+
+// Остання лінія оборони. Основні джерела падінь закриті в architecture.ts (safeAction,
+// bot.catch) і requests.ts (route/authorize), але одна незловлена помилка не повинна
+// класти бота цілком. УВАГА: після uncaughtException процес формально у невизначеному
+// стані — тримати його живим варто лише разом із наглядачем (pm2/systemd), який
+// перезапустить сервіс, якщо логи почнуть сипатись.
+process.on('unhandledRejection', (reason) => {
+  console.error('\n\n[unhandledRejection] Незловлена помилка промиса:\n', reason);
+});
+
+process.on('uncaughtException', (error) => {
+  console.error('\n\n[uncaughtException] Незловлена помилка:\n', error);
+});
 
 async function main() {
   const [ onTextMessage, onContactMessage, onPhotoMessage, onDocumentationMessage, bot, notifbot, notiftoken, db, dbProcess ] = await arch();
@@ -61,8 +73,6 @@ async function main() {
 
   await CareService(onTextMessage, dbProcess, db);
 
-  await Web(onTextMessage, dbProcess, db)
-
   schedule.scheduleJob('*/5 * * * *', async () => {
     console.log('Notification job');
     await dbProcess.DeleteExpiredClubs();
@@ -76,7 +86,27 @@ async function main() {
   await Actions(bot, dbProcess, db, notifbot);
 
   bot.launch();
-  notifbot.launch();
+
+  // Два інстанси Telegraf на одному токені = нескінченний 409 від getUpdates:
+  // Telegram віддає апдейти лише одному опитувачу. Локально MAIN і NOTIF часто
+  // однакові, бо бот для тестів один — тоді сповіщення шлемо через основний.
+  const notificationsShareMainToken = process.env.NOTIF === process.env.MAIN;
+
+  if (notificationsShareMainToken) {
+    console.warn('NOTIF збігається з MAIN — окремий бот сповіщень не запускається');
+  }
+  else notifbot.launch();
+
+  // Без цього перезапуск лишає висіти long polling і телеграм віддає 409 на новий інстанс.
+  process.once('SIGINT', () => {
+    bot.stop('SIGINT');
+    notifbot.stop('SIGINT');
+  });
+
+  process.once('SIGTERM', () => {
+    bot.stop('SIGTERM');
+    notifbot.stop('SIGTERM');
+  });
 }
 
 main();

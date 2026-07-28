@@ -109,7 +109,7 @@ export default async function MainMenu(onTextMessage: Message, dbProcess: any, d
             // For Teachers
             for (let i = 0; i < results.length; i++){
                 if (parseInt(results[i].teacher_id) === ctx?.chat?.id){
-                    let userHaved : string = '\n\n<b>👉Зареєстровані користувачі</b>\n';
+                    let userHaved  = '\n\n<b>👉Зареєстровані користувачі</b>\n';
                     for (let j = 0; j < users.length; j++) {
                         if (await dbProcess.HasThisClubUser(users[j].id, results[i]._id)){
                         userHaved += `- ${users[j].name} (@${users[j].username})\n📲${users[j].number}\n\n`;
@@ -209,16 +209,6 @@ export default async function MainMenu(onTextMessage: Message, dbProcess: any, d
             })
 
             await set('state')('SummerCampEntire');
-        }
-        else if (data.text === 'Доступ до вебу' && (userI!.role === 'admin' || userI!.role === 'developer')){
-            ctx.reply(`Ваш id для входу: <b>${ctx?.chat?.id ?? -1}</b>\n\nЯкщо ви забули пароль, ви можете його змінити нажавши на кнопку "Змінити пароль"`, {
-                reply_markup: {
-                    one_time_keyboard: true,
-                    keyboard: [[{ text: "Змінити пароль" }]]
-                }
-            });
-
-            await set('state')('WebPChangePassword');
         }
         else{
             ctx.reply(script.errorException.chooseFunctionError, {

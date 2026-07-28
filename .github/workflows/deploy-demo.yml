@@ -1,0 +1,75 @@
+# Демо-збірка вебу на GitHub Pages.
+#
+# Публікується САМЕ демо (`build:demo`), а не бойова версія: воно ходить не в
+# API, а в localStorage через axios-адаптер, і всі дані — вигадані. Тому на
+# Pages не потрапляє жодної адреси бекенда й жодного токена.
+#
+# REACT_APP_API_URL свідомо порожній — цю ж змінну читає код, аби зрозуміти,
+# що мережі немає. Секрети репозиторію тут не використовуються взагалі.
+name: Deploy demo to Pages
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - 'web/**'
+      - '.github/workflows/deploy-demo.yml'
+  workflow_dispatch:
+
+# Дозволи мінімальні: воркфлоу лише читає код і публікує статику
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Паралельні пуші не мають перезаписувати одне одного на пів-дорозі;
+# при цьому вже розпочату публікацію не рвемо.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      # ci, а не install: збірка має відтворювати package-lock один-в-один
+      - run: npm ci
+        working-directory: web
+
+      # CI=true перетворює попередження react-scripts на помилки —
+      # хай демо не їде з бітим кодом
+      - run: npm run build:demo
+        working-directory: web
+        env:
+          CI: true
+
+      # 404.html свідомо не робимо: демо на HashRouter, маршрут живе після «#»,
+      # і сервер завжди бачить лише корінь. Копія index.html на вкладеному
+      # шляху лише зламала б відносні шляхи до ассетів.
+
+      # Без цього Pages проганяє все через Jekyll і викидає теки на _
+      - run: touch web/build/.nojekyll
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web/build
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

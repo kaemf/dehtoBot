@@ -1,0 +1,45 @@
+/*
+ * Тост. Прив'язаний до низу правого краю, а не до центру: у панелі з бічною
+ * навігацією центр екрана зміщений, і повідомлення посеред нього виглядає
+ * випадковим. Правий низ — там, де око вже звикло шукати системні сповіщення.
+ */
+
+.toast-slot {
+    position: fixed;
+    right: var(--sp-5);
+    bottom: max(var(--sp-5), env(safe-area-inset-bottom));
+    z-index: var(--z-toast);
+    pointer-events: none;
+}
+
+.toast {
+    max-width: min(360px, calc(100vw - 2 * var(--sp-4)));
+    padding: var(--sp-3) var(--sp-4);
+    background: var(--sub-04);
+    border: 1px solid var(--rule-ctrl);
+    border-radius: 0;
+    font-size: var(--t-data);
+    color: var(--fg);
+    text-wrap: pretty;
+    animation: toast-in var(--d-2) var(--ease) both;
+}
+
+@keyframes toast-in {
+    from {
+        opacity: 0;
+        transform: translateY(8px) scale(0.98);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .toast {
+        animation: none;
+    }
+}
+
+@media (max-width: 640px) {
+    .toast-slot {
+        right: var(--sp-3);
+        left: var(--sp-3);
+    }
+}

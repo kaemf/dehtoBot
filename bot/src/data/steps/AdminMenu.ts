@@ -96,7 +96,7 @@ export default async function AdminMenu(onTextMessage: Message, dbProcess: any, 
                     
                     if (results.length){
                         for (let i = 0; i < results.length; i++) {
-                            let userHaved : string = '\n\n<b>👉Зареєстровані користувачі</b>\n';
+                            let userHaved  = '\n\n<b>👉Зареєстровані користувачі</b>\n';
 
                             for (let j = 0; j < users.length; j++) {
                                 if (await dbProcess.HasThisClubUser(users[j].id, results[i]._id)){
@@ -142,7 +142,7 @@ export default async function AdminMenu(onTextMessage: Message, dbProcess: any, 
                     
                     if (_results.length){
                         for (let i = 0; i < _results.length; i++) {
-                            let userHaved : string = '\n\n<b>👉Зареєстровані користувачі</b>\n';
+                            let userHaved  = '\n\n<b>👉Зареєстровані користувачі</b>\n';
 
                             for (let j = 0; j < _users.length; j++) {
                                 if (await dbProcess.HasThisClubUser(_users[j].id, _results[i]._id)){
@@ -188,7 +188,7 @@ export default async function AdminMenu(onTextMessage: Message, dbProcess: any, 
                     
                     if (__results.length){
                         for (let i = 0; i < __results.length; i++) {
-                            let userHaved : string = '\n\n<b>👉Зареєстровані користувачі</b>\n';
+                            let userHaved  = '\n\n<b>👉Зареєстровані користувачі</b>\n';
                             for (let j = 0; j < __users.length; j++) {
                                 if (await dbProcess.HasThisClubUser(__users[j].id, __results[i]._id)){
                                     userHaved += `- ${__users[j].name} (@${__users[j].username}) - ${ConvertToPrice((await db.get(__users[j].id)('club-typeclub'))!)} uah.\n📲${__users[j].number}\n\n`;

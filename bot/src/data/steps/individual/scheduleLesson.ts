@@ -17,7 +17,7 @@ import { Update } from "telegraf/typings/core/types/typegram";
 export default async function ScheduleLesson(onTextMessage: Message, dbProcess: any, notifbot: Telegraf<Context<Update>>) {
     onTextMessage('IndividualLessonScheduleCheckAvailibilityStudentAndGetDateTime', async(ctx, user, set, data) => {
     const teacherStudents = (await dbProcess.ShowOneUser(ctx?.chat?.id ?? -1))?.registered_students;
-    let students = [];
+    const students = [];
     
     for (let i = 0; i < teacherStudents.length; i++){
       students.push([{ text: (await dbProcess.ShowOneUser(teacherStudents[i])!)!.name }]);
@@ -30,7 +30,7 @@ export default async function ScheduleLesson(onTextMessage: Message, dbProcess: 
           ...(userObject?.set_individual_lessons?.length ? await dbProcess.GetSpecificIndividualLessons(userObject?.set_individual_lessons) : []),
           ...(trialLessons?.length ? trialLessons : [])
         ].filter((lesson: any) => Object.keys(lesson).length));
-        let lastDateLoop = '', lessonProcess: IndividualArray = {};
+        const lastDateLoop = '', lessonProcess: IndividualArray = {};
 
         for (let i = 0; i < lessons.length; i++){
           if (lastDateLoop === lessons[i]!.date) continue;
@@ -124,7 +124,7 @@ export default async function ScheduleLesson(onTextMessage: Message, dbProcess: 
       ?
       (await dbProcess.ShowOneUser(ctx?.chat?.id ?? -1))?.registered_students : false;
       if (teachersStudents){
-        let studentsKeyboard = [];
+        const studentsKeyboard = [];
         for (let i = 0; i < teachersStudents.length; i++){
           studentsKeyboard.push([{ text: teachersStudents[i] }]);
         }
@@ -163,7 +163,7 @@ export default async function ScheduleLesson(onTextMessage: Message, dbProcess: 
   onTextMessage('IndividualLessonScheduleCheckTimeAndGetDuration', async(ctx, user, set, data) => {
     if (CheckException.BackRoot(data)){
       const teacherStudents = (await dbProcess.ShowOneUser(ctx?.chat?.id ?? -1))?.registered_students;
-      let students = [];
+      const students = [];
       
       for (let i = 0; i < teacherStudents.length; i++){
         students.push([{ text: teacherStudents[i] }]);

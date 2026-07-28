@@ -1,0 +1,100 @@
+/*
+ * Бар-лист. Смуга тонка, з заокругленим кінцем даних і прижата до базової
+ * лінії ліворуч. Трек ледь помітний — він допоміжний, читається саме смуга.
+ */
+
+.barlist {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-5);
+}
+
+.barlist__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--sp-4);
+}
+
+.barlist__total {
+    font-size: var(--t-h2);
+    font-weight: var(--w-display-max);
+    letter-spacing: var(--tr-display);
+    line-height: 1;
+}
+
+.barlist__table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+/* Заголовки колонок потрібні лише скрінрідеру: візуально їх замінюють
+ * підпис категорії поруч зі смугою і саме число */
+.barlist__table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+}
+
+.barlist__row + .barlist__row .barlist__label,
+.barlist__row + .barlist__row .barlist__cell {
+    padding-top: var(--sp-4);
+}
+
+.barlist__label {
+    display: block;
+    max-width: 100%;
+    padding-bottom: var(--sp-2);
+    font-size: var(--t-data);
+    font-weight: var(--w-mono);
+    text-align: left;
+    color: var(--fg-dim);
+}
+
+.barlist__cell {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-4);
+}
+
+.barlist__track {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    height: 8px;
+    background: var(--bg-hover);
+    border-radius: 0;
+    overflow: hidden;
+}
+
+.barlist__bar {
+    display: block;
+    height: 100%;
+    min-width: 8px;
+    background: var(--fg);
+    border-radius: 0;
+    transition: width var(--d-3) var(--ease);
+}
+
+.barlist__value {
+    display: flex;
+    align-items: baseline;
+    gap: var(--sp-2);
+    flex-shrink: 0;
+    min-width: 5.5ch;
+    justify-content: flex-end;
+    font-size: var(--t-body);
+    font-weight: var(--w-mono-b);
+    letter-spacing: var(--tr-display);
+}
+
+.barlist__share {
+    font-size: var(--t-micro);
+    font-weight: var(--w-mono-b);
+    color: var(--fg-mute);
+    min-width: 4ch;
+    text-align: right;
+}

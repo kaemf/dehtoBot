@@ -50,13 +50,18 @@ export function DateProcess(dateString: string){
         isValidDate = /^[0-9]{2}$/.test(dateSplitted[0]) && /^[0-9]{2}$/.test(dateSplitted[1]) && /^[0-9]{4}$/.test(dateSplitted[2]);
 
     if (isValidDate){
-        const dateCheck = new Date(
-            parseInt(dateSplitted[2], 10), 
-            parseInt(dateSplitted[1], 10) - 1,
-            parseInt(dateSplitted[0], 10)
-        );
-        
-        return !isNaN(dateCheck.getTime()) ? [ formatDate(dateCheck), `${dateSplitted[2]}.${dateSplitted[1]}.${dateSplitted[0]}` ] : [ 'date_uncorrect' ];
+        const day = parseInt(dateSplitted[0], 10),
+            month = parseInt(dateSplitted[1], 10),
+            year = parseInt(dateSplitted[2], 10),
+            dateCheck = new Date(year, month - 1, day);
+
+        // Date мовчки переповнюється: new Date(2026, 1, 30) -> 2 березня.
+        // Тому звіряємо результат з тим, що ввів користувач, а не покладаємось на isNaN.
+        const isRealDate = dateCheck.getFullYear() === year
+            && dateCheck.getMonth() === month - 1
+            && dateCheck.getDate() === day;
+
+        return isRealDate ? [ formatDate(dateCheck), `${dateSplitted[2]}.${dateSplitted[1]}.${dateSplitted[0]}` ] : [ 'date_uncorrect' ];
     }
     else return [ 'format_of_date_uncorrect' ];
 }
@@ -144,4 +149,10 @@ export function isTimeNotInPast(date: string, time: string): boolean {
     const inputTime = new Date(date.replace(/\./g, '-') + 'T' + time);
 
     return inputTime > currentTime;
+}
+
+// date приходить у форматі YYYY.MM.DD (DateProcess), time — HH:MM (TimeProcess).
+// Крапки треба замінити на дефіси, інакше Date не розпарсить рядок з 'T'.
+export function isValidDateTime(date: string, time: string): boolean {
+    return !isNaN(new Date(date.replace(/\./g, '-') + 'T' + time).getTime());
 }

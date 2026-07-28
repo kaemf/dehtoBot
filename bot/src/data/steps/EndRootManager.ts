@@ -33,7 +33,7 @@ export default async function EndRootManager(onTextMessage: Message, dbProcess: 
         }
         else if (data.text === 'Назад до реєстрації'){
             const results = await dbProcess.ShowAll();
-            let addString : string = '';
+            let addString  = '';
             
             for (let i = 0; i < results.length; i++) {
                 if (results[i].count > 0) {
@@ -63,7 +63,7 @@ export default async function EndRootManager(onTextMessage: Message, dbProcess: 
             ?
             (await dbProcess.ShowOneUser(ctx?.chat?.id ?? -1))?.registered_students : false;
             if (teachersStudents){
-                let studentsKeyboard = [];
+                const studentsKeyboard = [];
                 for (let i = 0; i < teachersStudents.length; i++){
                 studentsKeyboard.push([{ text: (await dbProcess.ShowOneUser(teachersStudents[i]))?.name }]);
                 }

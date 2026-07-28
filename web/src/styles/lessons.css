@@ -1,0 +1,100 @@
+/*
+ * Список занять — TACTICAL TELEMETRY
+ * Рядок як запис у журналі: час крупно, решта телеметрією.
+ */
+
+.lessons {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-2);
+}
+
+.lesson {
+    display: grid;
+    grid-template-columns: 150px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--sp-4);
+    padding: var(--sp-3);
+    background: var(--bg-zone);
+    border: var(--line) solid var(--rule);
+    transition: border-color var(--d-1) var(--ease);
+}
+
+.lesson:hover {
+    border-color: var(--rule-ctrl);
+}
+
+/* Минуле не ховаємо, а приглушуємо: історія має лишатись видимою */
+.lesson--past {
+    opacity: 0.5;
+}
+
+.lesson__when {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.lesson__date {
+    font-size: var(--t-meta);
+    letter-spacing: var(--tr-mono);
+    text-transform: uppercase;
+    color: var(--fg-mute);
+}
+
+/* Час — найкрупніше в рядку: саме за ним шукають потрібний запис */
+.lesson__time {
+    font-family: var(--f-display);
+    font-size: var(--t-h3);
+    font-weight: var(--w-display-max);
+    line-height: 1;
+    letter-spacing: var(--tr-display);
+    font-variant-numeric: tabular-nums;
+}
+
+.lesson__who {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-2);
+    min-width: 0;
+}
+
+.lesson__name {
+    font-size: var(--t-body);
+    color: var(--fg);
+}
+
+.lesson__tags {
+    display: flex;
+    gap: var(--sp-2);
+    flex-wrap: wrap;
+}
+
+.lesson__actions {
+    display: flex;
+    gap: var(--sp-2);
+    flex-shrink: 0;
+}
+
+@media (max-width: 720px) {
+    .lesson {
+        grid-template-columns: 1fr;
+        gap: var(--sp-3);
+    }
+
+    .lesson__when {
+        flex-direction: row;
+        align-items: baseline;
+        gap: var(--sp-3);
+    }
+
+    .lesson__actions {
+        flex-wrap: wrap;
+    }
+
+    .lesson__actions .btn {
+        flex: 1;
+    }
+}

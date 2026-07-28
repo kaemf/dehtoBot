@@ -11,7 +11,7 @@ import { Update } from "telegraf/typings/core/types/typegram";
 
 export default async function CreateTrialLesson(onTextMessage: Message, dbProcess: any, notifbot: Telegraf<Context<Update>>, db: any) {
     onTextMessage('IndividualLessonsTrialLessonRespondStudent', async(ctx, user, set, data) => {
-        let keyboardGuest = [];
+        const keyboardGuest = [];
         const AllTrials = (await dbProcess.ShowOneUser(ctx?.chat?.id ?? -1))!.trial_students;
 
         for (let i = 0; i < AllTrials.length; i++){
@@ -26,7 +26,7 @@ export default async function CreateTrialLesson(onTextMessage: Message, dbProces
                 ...(userObject?.set_individual_lessons?.length ? await dbProcess.GetSpecificIndividualLessons(userObject?.set_individual_lessons) : []),
                 ...(trialLessons?.length ? trialLessons : [])
                 ].filter((lesson: any) => Object.keys(lesson).length));
-                let lastDateLoop = '', lessonProcess: IndividualArray = {};
+                const lastDateLoop = '', lessonProcess: IndividualArray = {};
 
                 for (let i = 0; i < lessons.length; i++){
                     if (lastDateLoop === lessons[i]!.date) continue;
@@ -111,7 +111,7 @@ export default async function CreateTrialLesson(onTextMessage: Message, dbProces
 
     onTextMessage('IndividualLessonsTrialLessonRespondDate', async(ctx, user, set, data) => {
         if (CheckException.BackRoot(data)){
-            let keyboardTrials = [];
+            const keyboardTrials = [];
             const trialStudents = (await dbProcess.ShowOneUser(ctx?.chat?.id ?? -1))!.trial_students;
 
             for (let i = 0; i < trialStudents.length; i++){

@@ -55,7 +55,7 @@ export default async function DeleteClub(onTextMessage: Message, dbProcess: any,
                 users = await dbProcess.ShowAllUsers();
             
             for (let i = 0; i < results.length; i++) {
-                let userHaved : string = '\n\n<b>👉Зареєстровані користувачі</b>\n';
+                let userHaved  = '\n\n<b>👉Зареєстровані користувачі</b>\n';
 
                 for (let j = 0; j < users.length; j++) {
                     if (await dbProcess.HasThisClubUser(users[j].id, results[i]._id)){
@@ -67,7 +67,7 @@ export default async function DeleteClub(onTextMessage: Message, dbProcess: any,
                     userHaved = '';
                 }
 
-                let addString = results[i].count > 0 ? `<b>кількість доступних місць</b>: ${results[i].count}` : `❌ немає вільних місць ❌`;
+                const addString = results[i].count > 0 ? `<b>кількість доступних місць</b>: ${results[i].count}` : `❌ немає вільних місць ❌`;
 
                 await ctx.reply(script.speakingClub.report.showClubTypeAdmin(i + 1, results[i].title, results[i].teacher, dbProcess.getDateClub(new Date(results[i].date)), results[i].time, addString, userHaved, results[i].link));
             }

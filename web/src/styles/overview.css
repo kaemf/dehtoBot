@@ -1,0 +1,325 @@
+/*
+ * Сітка на всю висоту: смуга чисел фіксована, нижній ряд забирає решту.
+ * Раніше розділ лягав зверху й лишав півекрана порожнечі — на широкому
+ * моніторі це виглядало як недороблений макет.
+ */
+.overview {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: var(--sp-3);
+    height: 100%;
+}
+
+/* ============================ Смуга чисел ============================
+ * Одна область, поділена вертикальними лініями, а не сім окремих карток.
+ * Картка на кожну цифру — це сім рамок і шість зазорів заради семи чисел.
+ */
+
+.metrics {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    border: 1px solid var(--rule);
+    border-radius: 0;
+    background: var(--sub-01);
+    overflow: hidden;
+}
+
+.metric {
+    padding: var(--sp-3) var(--sp-4);
+    border-right: 1px solid var(--rule);
+}
+
+.metric:last-child {
+    border-right: none;
+}
+
+.metric__label {
+    display: block;
+    font-size: var(--t-micro);
+    letter-spacing: var(--tr-mono);
+    color: var(--fg-mute);
+}
+
+.metric__value {
+    display: block;
+    margin-top: var(--sp-1);
+    font-size: var(--t-h3);
+    font-weight: var(--w-mono-b);
+    line-height: var(--lh-flat);
+    letter-spacing: var(--tr-display);
+}
+
+.metric__skeleton {
+    display: block;
+    width: 100%;
+    height: 34px;
+}
+
+/* ============================ Колонки ============================ */
+
+.overview__cols {
+    display: grid;
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+    gap: var(--sp-3);
+    min-height: 0;
+}
+
+/* Права колонка: склад фіксований, клуби забирають залишок і скролять */
+.overview__side {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: var(--sp-3);
+    min-height: 0;
+}
+
+.overview__panel-skeleton {
+    display: block;
+    width: 100%;
+    height: 200px;
+}
+
+/* ============================ Область ============================ */
+
+.panel {
+    border: 1px solid var(--rule);
+    border-radius: 0;
+    background: var(--sub-01);
+    overflow: hidden;
+}
+
+.panel__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-3);
+    padding: var(--sp-3) var(--sp-4);
+    border-bottom: 1px solid var(--rule);
+}
+
+.panel__title {
+    font-size: var(--t-data);
+    font-weight: var(--w-mono-b);
+    letter-spacing: var(--tr-display);
+}
+
+.panel__meta {
+    font-size: var(--t-meta);
+    color: var(--fg-mute);
+}
+
+.panel__empty {
+    padding: var(--sp-5) var(--sp-4);
+    font-size: var(--t-data);
+    color: var(--fg-mute);
+}
+
+/* ============================ Стрічка ============================ */
+
+.feed {
+    list-style: none;
+    padding: 0;
+}
+
+/*
+ * Перша колонка — 140px, і це не на око: «ср, 29 квіт. 10:30» — найширший
+ * варіант з українських скорочень місяців — займає 135px. На 118px рядок
+ * не вміщався, виповзав за колонку і з'їдав проміжок: час злипався з іменем.
+ */
+.feed__row {
+    display: grid;
+    grid-template-columns: 140px minmax(0, 1fr) max-content;
+    align-items: center;
+    gap: var(--sp-3);
+    padding: var(--sp-3) var(--sp-4);
+    border-bottom: 1px solid var(--rule);
+    font-size: var(--t-data);
+    transition: background-color var(--d-1) var(--ease);
+}
+
+.feed__row:last-child {
+    border-bottom: none;
+}
+
+.feed__row:hover {
+    background: var(--sub-02);
+}
+
+/*
+ * У бічній колонці рядок вузький, і фіксована колонка дати з'їдала половину
+ * ширини — назва не вміщалась. Тому тут дата йде окремим рядком зверху.
+ */
+.feed__row--compact {
+    grid-template-columns: minmax(0, 1fr) max-content;
+    row-gap: 2px;
+}
+
+.feed__row--compact .feed__when {
+    grid-column: 1 / -1;
+}
+
+.feed__when {
+    display: flex;
+    align-items: baseline;
+    gap: var(--sp-2);
+    color: var(--fg-mute);
+    font-size: var(--t-meta);
+    white-space: nowrap;
+}
+
+.feed__time {
+    color: var(--fg);
+    font-size: var(--t-data);
+    font-weight: var(--w-mono);
+}
+
+/*
+ * Не flex: text-overflow: ellipsis працює лише в блоковому контейнері
+ * з інлайновим вмістом. У flex текстові вузли стають елементами й просто
+ * обрізаються без трьох крапок — виглядає як зламана верстка.
+ */
+.feed__who {
+    display: block;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--fg-dim);
+}
+
+.feed__sep {
+    color: var(--fg-ghost);
+    padding: 0 var(--sp-2);
+}
+
+.feed__tail {
+    font-size: var(--t-meta);
+    color: var(--fg-mute);
+    white-space: nowrap;
+}
+
+/* ============================ Розподіл ============================
+ * Смуга тонка й приглушена: це довідка збоку, а не герой екрана.
+ */
+
+.breakdown {
+    list-style: none;
+    padding: var(--sp-3) var(--sp-4);
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-3);
+}
+
+.breakdown__row {
+    display: grid;
+    grid-template-columns: minmax(84px, auto) minmax(0, 1fr) 28px;
+    align-items: center;
+    gap: var(--sp-3);
+    font-size: var(--t-meta);
+}
+
+.breakdown__name {
+    color: var(--fg-dim);
+}
+
+.breakdown__track {
+    height: 4px;
+    background: var(--sub-03);
+    border-radius: 0;
+    overflow: hidden;
+}
+
+.breakdown__fill {
+    display: block;
+    height: 100%;
+    min-width: 2px;
+    background: var(--ph-08);
+    border-radius: 0;
+    transition: width var(--d-3) var(--ease);
+}
+
+.breakdown__value {
+    text-align: right;
+    color: var(--fg);
+    font-weight: var(--w-mono);
+}
+
+@media (max-width: 900px) {
+    .overview__cols {
+        grid-template-columns: 1fr;
+    }
+
+    .feed__row,
+    .feed__row--compact {
+        grid-template-columns: 1fr auto;
+        row-gap: var(--sp-1);
+    }
+
+    .feed__when {
+        grid-column: 1 / -1;
+    }
+}
+
+/* Додаткові підписи в плитці метрики */
+.metric__note {
+    display: block;
+    margin-top: 2px;
+    font-size: var(--t-micro);
+    color: var(--fg-mute);
+}
+
+.metric__text {
+    display: block;
+    margin-top: var(--sp-1);
+    font-size: var(--t-body);
+    font-weight: var(--w-mono);
+    letter-spacing: var(--tr-display);
+}
+
+/* На середніх екранах п'ять колонок стають тісними */
+@media (max-width: 1180px) {
+    .metrics {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    /* Межа знизу для перенесеного ряду, інакше він «висить» */
+    .metric {
+        border-bottom: 1px solid var(--rule);
+    }
+
+    .metric:nth-last-child(-n + 2) {
+        border-bottom: none;
+    }
+}
+
+@media (max-width: 620px) {
+    .metrics {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+
+/* ============================ Зона в сітці ============================
+ * Заголовок лишається на місці, список прокручується всередині зони.
+ * Так екран ніколи не «тече» цілком і структура тримається.
+ */
+
+.overview .zone {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.overview .zone__head {
+    flex-shrink: 0;
+}
+
+.overview .feed {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.overview .breakdown {
+    flex-shrink: 0;
+}

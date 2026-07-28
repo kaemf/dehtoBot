@@ -14,9 +14,11 @@ import { InputFile } from "telegraf/typings/core/types/typegram";
 
 dotenv.config();
 
+const MONGO_URI_DEFAULT = 'mongodb://localhost:27017/?family=4';
+
 async function connectToClubDB() {
   try {
-    const client = new MongoClient('mongodb://localhost:27017/?family=4');
+    const client = new MongoClient(process.env.MONGO_URI || MONGO_URI_DEFAULT);
 
     await client.connect();
 
@@ -56,7 +58,7 @@ export default async function init() {
       originalReply = ctx.reply;
 
     ctx.telegram.sendMessage = async (chatId: string | number, text: string, extra?: any) => {
-      let finalExtra = { ...extra, parse_mode: 'HTML' };
+      const finalExtra = { ...extra, parse_mode: 'HTML' };
       if (extra && !extra.reply_markup) {
         finalExtra.reply_markup = { remove_keyboard: true };
       }
@@ -64,7 +66,7 @@ export default async function init() {
     };
 
     ctx.telegram.sendPhoto = async (chatId: string | number, photo: string | InputFile, extra?: any) => {
-      let finalExtra = { ...extra, parse_mode: 'HTML' };
+      const finalExtra = { ...extra, parse_mode: 'HTML' };
       if (extra && !extra.reply_markup) {
         finalExtra.reply_markup = { remove_keyboard: true };
       }
@@ -72,7 +74,7 @@ export default async function init() {
     };
 
     ctx.telegram.sendDocument = async (chatId: string | number, document: string | InputFile, extra?: any) => {
-      let finalExtra = { ...extra, parse_mode: 'HTML' };
+      const finalExtra = { ...extra, parse_mode: 'HTML' };
       if (extra && !extra.reply_markup) {
         finalExtra.reply_markup = { remove_keyboard: true };
       }
@@ -80,7 +82,7 @@ export default async function init() {
     };
 
     ctx.reply = async (text: string, extra?: any) => {
-      let finalExtra = { ...extra, parse_mode: 'HTML' };
+      const finalExtra = { ...extra, parse_mode: 'HTML' };
       if (extra && !extra.reply_markup) {
         finalExtra.reply_markup = { remove_keyboard: true };
       }

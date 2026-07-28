@@ -509,7 +509,7 @@ export default async function Actions(bot: Telegraf<Context<Update>>, dbProcess:
           idClub = await dbProcess.ShowData(new ObjectId(ctx.match[2])),
           users = await dbProcess.ShowAllUsers();
     
-        let currentAvailableCount = idClub!.count - 1
+        const currentAvailableCount = idClub!.count - 1
     
         await dbProcess.WriteNewClubToUser(idUser, idClub!._id)
         await dbProcess.ChangeKeyData(idClub!, 'count', currentAvailableCount, true);

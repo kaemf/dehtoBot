@@ -4,19 +4,51 @@ import { Operation } from "./types"
 import dbProcess from './dbProcess';
 import { ActionType } from './types';
 import Requests from './requests';
+import script from '../../data/general/script';
+
+// ActionType повертає void, тому промиси обробників нікуди не йдуть: будь-який throw
+// всередині ставав unhandledRejection і клав увесь процес разом з ботом.
+// Обгортка ловить і синхронні, і асинхронні помилки, не змінюючи місця виклику.
+export function safeAction(action: ActionType<Operation>): ActionType<Operation> {
+  return (ctx, user, set, data) => {
+    const report = (error: unknown) => {
+      console.error(`\n\nUncaught error in handler (chat ${ctx.chat?.id}, state ${user?.state}):\n`, error);
+      ctx.reply(script.errorException.internalError).catch(() => undefined);
+    };
+
+    try {
+      const result = action(ctx, user, set, data) as unknown;
+
+      if (result instanceof Promise) result.catch(report);
+    }
+    catch (error) {
+      report(error);
+    }
+  };
+}
 
 export default async function arch() {
   const [ bot, bot_notif, token_notif, db, botdb ] = await init(),
     DBProcess = await dbProcess(botdb);
-    Requests(DBProcess);
+    Requests(DBProcess, bot_notif.telegram);
 
-  const onContactMessage = (startState: UserScriptState, action: ActionType<Operation>) => 
+  // Помилки самої middleware (наприклад, падіння redis у db.getAll) telegraf
+  // віддає сюди — без цього вони теж валили процес.
+  bot.catch((error, ctx) => {
+    console.error(`\n\nTelegraf error (chat ${ctx.chat?.id}):\n`, error);
+    ctx.reply(script.errorException.internalError).catch(() => undefined);
+  });
+
+  bot_notif.catch((error) => console.error('\n\nTelegraf error (notification bot):\n', error));
+
+  const onContactMessage = (startState: UserScriptState, rawAction: ActionType<Operation>) =>
   bot.on('message', async (ctx, next) => {
+    const action = safeAction(rawAction);
     const id = ctx.chat.id,
       user = (await db.getAll(id)()),
       set = db.set(id),
       message = ctx.message;
-      
+
     if (user.state === startState) {
       console.log(user['state']);
       if ('contact' in message) {
@@ -68,8 +100,9 @@ export default async function arch() {
     else return next();
   });
   
-  const onTextMessage = (startState: UserScriptState, action: ActionType<Operation>) => 
+  const onTextMessage = (startState: UserScriptState, rawAction: ActionType<Operation>) =>
   bot.on('message', async (ctx, next) => {
+    const action = safeAction(rawAction);
     const id = ctx.chat.id,
       user = (await db.getAll(id)()),
       set = db.set(id),
@@ -125,8 +158,9 @@ export default async function arch() {
     console.log(user['name'], '( @', user['username'], ')', '( id:', id, ')', user);
   });
   
-  const onPhotoMessage = (startState: UserScriptState, action: ActionType<Operation>) => 
+  const onPhotoMessage = (startState: UserScriptState, rawAction: ActionType<Operation>) =>
   bot.on('message', async (ctx, next) => {
+    const action = safeAction(rawAction);
     const id = ctx.chat.id,
       user = (await db.getAll(id)()),
       message = ctx.message,
@@ -191,8 +225,9 @@ export default async function arch() {
     else return next();
   });
 
-  const onDocumentationMessage = (startState: UserScriptState, action: ActionType<Operation>) => 
+  const onDocumentationMessage = (startState: UserScriptState, rawAction: ActionType<Operation>) =>
   bot.on('message', async (ctx, next) => {
+    const action = safeAction(rawAction);
     const id = ctx.chat.id,
       user = (await db.getAll(id)()),
       message = ctx.message,

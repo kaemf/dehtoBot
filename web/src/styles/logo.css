@@ -1,0 +1,69 @@
+/*
+ * Локап логотипу.
+ *
+ * В оригіналі вордмарк набраний важким гротеском дуже щільно, а дескриптор
+ * у два рядки притиснутий до нього праворуч і вирівняний по верхній лінії.
+ * Розміри дескриптора задані у відсотках від вордмарку, щоб пропорція
+ * трималась на будь-якому масштабі.
+ *
+ * Префікс `brand`, а не `logo` — клас `.logo` вже зайнятий легасі-стилями
+ * адмінки, а CSS у CRA глобальний.
+ */
+
+.brand {
+    display: inline-flex;
+    align-items: flex-start;
+    gap: 0.35em;
+    line-height: 1;
+    white-space: nowrap;
+}
+
+.brand__wordmark {
+    font-weight: var(--w-display-max);
+    font-size: 1em;
+    letter-spacing: -0.045em;
+    line-height: 0.85;
+    color: var(--fg);
+}
+
+.brand__descriptor {
+    display: flex;
+    flex-direction: column;
+    gap: 0.12em;
+    padding-top: 0.06em;
+    font-size: 0.26em;
+    font-weight: var(--w-mono-b);
+    line-height: 1.15;
+    letter-spacing: -0.005em;
+    color: var(--fg);
+}
+
+/* Світіння — те саме halo, що навколо «BOT» в оригіналі */
+.brand--glow .brand__wordmark {
+}
+
+/* --- Масштаби ------------------------------------------------------- */
+
+.brand--sm {
+    font-size: 1.25rem;
+}
+
+.brand--md {
+    font-size: 2rem;
+}
+
+.brand--lg {
+    font-size: 3.5rem;
+}
+
+/* На вузьких екранах дескриптор з'їдає ширину — ховаємо його,
+ * вордмарк лишається впізнаваним сам по собі */
+@media (max-width: 480px) {
+    .brand--lg {
+        font-size: 2.5rem;
+    }
+
+    .brand--lg .brand__descriptor {
+        display: none;
+    }
+}

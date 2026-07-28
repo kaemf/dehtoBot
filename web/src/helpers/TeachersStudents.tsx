@@ -22,7 +22,6 @@ export default async function TeachersStudents(id: string): Promise<any | false>
         } 
         else if (response.data.status === 'failed') {
             return false;
-            console.log(response.data.message);
         }
         else {
             localStorage.removeItem('token');

@@ -136,5 +136,3 @@ export type UserScriptState =
   | "AdminAddUserToTeacher_RespondCount"
   | "SummerCampEntire"
   | "SummerCampHandler"
-  | "WebPChangePassword"
-  | "WebChangedPassword"

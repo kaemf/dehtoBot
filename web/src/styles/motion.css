@@ -1,0 +1,142 @@
+/*
+ * Система руху
+ * ============================================================================
+ *
+ * Тайминги взяті не на око, а за довідником мікровзаємодій:
+ *   ховер і натиск   100ms  ease-out   (менше — не помітно, більше — тягне)
+ *   перемикачі       150-200ms spring
+ *   поява елемента   400ms  ease-exit
+ *   каскад списку    45ms   крок
+ *
+ * З дванадцяти принципів анімації тут працюють чотири:
+ *
+ *   Anticipation      ховер піднімає елемент ДО натиску — рух готує до дії
+ *   Squash            натиск стискає до 0.98 — відгук на дотик
+ *   Follow through    список з'являється каскадом, а не разом
+ *   Slow in/out       усе на ease-out: різкий старт, м'яке гальмування
+ *
+ * Анімуються тільки transform і opacity — вони йдуть у композитор
+ * і не викликають перерахунку розкладки.
+ */
+
+/* ============================ Поява ============================ */
+
+@keyframes rise {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+}
+
+@keyframes fade {
+    from {
+        opacity: 0;
+    }
+}
+
+@keyframes pop {
+    from {
+        opacity: 0;
+        transform: scale(0.96);
+    }
+}
+
+/* Поява блоку розділу */
+.enter {
+    animation: rise var(--d-3) var(--ease) both;
+}
+
+.enter-fade {
+    animation: fade var(--d-2) var(--ease) both;
+}
+
+.enter-pop {
+    animation: pop var(--d-2) var(--ease) both;
+}
+
+/*
+ * Каскад. Follow through: елементи не приїжджають разом, а наздоганяють
+ * один одного. Індекс передається інлайном через --i.
+ * Обмежуємо десятьма кроками — далі затримка вже читається як лаг.
+ */
+.stagger > * {
+    animation: rise var(--d-3) var(--ease) both;
+    animation-delay: calc(var(--i, 0) * var(--stagger));
+}
+
+/* ============================ Зміна розділу ============================ */
+
+/*
+ * Staging: перш ніж показати нове, прибираємо старе. Ключ на розділі змушує
+ * React перемонтувати блок, і анімація програється щоразу.
+ */
+.section-swap {
+    animation: rise var(--d-3) var(--ease) both;
+}
+
+/* ============================ Скелетон -> вміст ============================ */
+
+@keyframes shimmer {
+    to {
+        background-position: -200% 0;
+    }
+}
+
+.skeleton {
+    background: linear-gradient(
+        90deg,
+        var(--bg-zone) 0%,
+        var(--bg-raised) 50%,
+        var(--bg-zone) 100%
+    );
+    background-size: 200% 100%;
+    border-radius: 0;
+    animation: shimmer 1400ms var(--ease) infinite;
+}
+
+/* ============================ Числа ============================ */
+
+/*
+ * Лічильник. Цифри «набігають» замість того, щоб просто з'явитись —
+ * так око встигає помітити, що значення оновилось.
+ */
+@keyframes count-in {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+}
+
+.count-in {
+    animation: count-in var(--d-3) var(--ease) both;
+}
+
+/* ============================ Поважаємо налаштування ============================ */
+
+@media (prefers-reduced-motion: reduce) {
+    .enter,
+    .enter-fade,
+    .enter-pop,
+    .stagger > *,
+    .section-swap,
+    .count-in {
+        animation: none;
+    }
+
+    .skeleton {
+        animation: none;
+        background: var(--bg-raised);
+    }
+}
+
+/* Рядок таблиці не може бути flex-дитиною .stagger, тому клас окремий */
+.row-in {
+    animation: fade var(--d-2) var(--ease) both;
+    animation-delay: calc(var(--i, 0) * 25ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .row-in {
+        animation: none;
+    }
+}

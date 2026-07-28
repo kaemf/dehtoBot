@@ -24,7 +24,7 @@ export default async function Teacher(onTextMessage: Message, dbProcess: any) {
                 teacherStudents = teacher!.registered_students;
 
             if (teacherStudents){
-                let students = [];
+                const students = [];
 
                 for(let i = 0; i < teacherStudents.length; i++){
                     students.push([{ text: (await dbProcess.ShowOneUser(teacherStudents[i]))!.name }]);
@@ -194,7 +194,7 @@ export default async function Teacher(onTextMessage: Message, dbProcess: any) {
     onTextMessage('TeachersChooseStudentHandler', async(ctx, user, set, data) => {
         const teacher = await dbProcess.ShowOneUser(ctx?.chat?.id ?? -1),
             teacherStudents = teacher!.registered_students;
-        let students = [],
+        const students = [],
             studentsKeyboard = [];
 
         for(let i = 0; i < teacherStudents.length; i++){
@@ -270,7 +270,7 @@ export default async function Teacher(onTextMessage: Message, dbProcess: any) {
             const teacher = await dbProcess.ShowOneUser(ctx?.chat?.id ?? -1),
                 teachersStudents = teacher!.registered_students,
                 teacherTasks = teacher!.set_detasks;
-            let keyboard = [];
+            const keyboard = [];
 
             if (teachersStudents.length){
                 switch(data.text){

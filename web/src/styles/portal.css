@@ -1,0 +1,140 @@
+/*
+ * Кабінети викладача та учня — TACTICAL TELEMETRY
+ * ============================================================================
+ * Та сама сітка, що в адмінці: смуга чисел зверху фіксована, нижній ряд
+ * забирає решту висоти й скролиться всередині себе.
+ */
+
+.portal {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: var(--sp-3);
+    height: 100%;
+}
+
+/* Розділ без смуги чисел — один ряд на всю висоту */
+.portal--single {
+    grid-template-rows: minmax(0, 1fr);
+}
+
+/* Список у кабінеті прокручується всередині, каркас стоїть */
+.portal__scroll {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.portal__list {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-2);
+}
+
+.portal__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-4);
+    padding: var(--sp-3);
+    background: var(--bg-zone);
+    border: var(--line) solid var(--rule);
+    transition: border-color var(--d-1) var(--ease);
+}
+
+.portal__row:hover {
+    border-color: var(--rule-ctrl);
+}
+
+.portal__row-title {
+    font-size: var(--t-body);
+    color: var(--fg);
+}
+
+.portal__row-meta {
+    margin-top: var(--sp-1);
+    font-size: var(--t-meta);
+    color: var(--fg-mute);
+}
+
+/* --- деЗавдання ----------------------------------------------------- */
+
+.portal__task {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-4);
+    padding: var(--sp-4);
+    background: var(--bg-zone);
+    border: var(--line) solid var(--rule);
+}
+
+.portal__task-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-3);
+    padding-bottom: var(--sp-3);
+    border-bottom: var(--line) solid var(--rule);
+}
+
+.portal__task-text {
+    font-size: var(--t-body);
+    line-height: var(--lh-text);
+    color: var(--fg-dim);
+    text-wrap: pretty;
+    white-space: pre-wrap;
+}
+
+.portal__answer {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-3);
+    align-items: flex-start;
+    padding-top: var(--sp-4);
+    border-top: var(--line) solid var(--rule);
+}
+
+.portal__answer .field {
+    width: 100%;
+}
+
+.portal__textarea {
+    height: auto;
+    padding: var(--sp-3);
+    line-height: var(--lh-text);
+    resize: vertical;
+}
+
+.portal__hint {
+    font-size: var(--t-meta);
+    color: var(--fg-mute);
+    text-wrap: pretty;
+}
+
+.portal__skeleton {
+    display: block;
+    width: 100%;
+    height: 160px;
+}
+
+/* Підтвердження — по центру екрана, бо це переривання дії */
+.portal__confirm {
+    align-self: center;
+    margin: auto;
+    max-width: 440px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-4);
+    padding: var(--sp-4);
+    background: var(--bg-raised);
+    border: var(--line-bold) solid var(--danger);
+}
+
+@media (max-width: 640px) {
+    .portal__row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--sp-3);
+    }
+}

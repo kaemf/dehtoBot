@@ -24,7 +24,7 @@ export default async function TeacherHandler(onTextMessage: Message, dbProcess: 
           ?
           (await dbProcess.ShowOneUser(ctx?.chat?.id ?? -1))?.registered_students : false;
           if (teachersStudents){
-            let studentsKeyboard = [];
+            const studentsKeyboard = [];
             for (let i = 0; i < teachersStudents.length; i++){
               studentsKeyboard.push([{ text: (await dbProcess.ShowOneUser(teachersStudents[i]))!.name }]);
             }
@@ -51,7 +51,7 @@ export default async function TeacherHandler(onTextMessage: Message, dbProcess: 
           break;
 
         case "Запланувати пробне заняття":
-          let keyboardTrials = [];
+          const keyboardTrials = [];
           const trialStudents = (await dbProcess.ShowOneUser(ctx?.chat?.id ?? -1))!.trial_students,
             allLessons = await dbProcess.ShowAllInvdividualLessons();
 

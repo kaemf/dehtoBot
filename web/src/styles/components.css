@@ -1,0 +1,376 @@
+/*
+ * Компоненти — TACTICAL TELEMETRY
+ * ============================================================================
+ * Кути 90°, градієнтів немає, тіней немає. Ієрархію тримають межа, заливка
+ * і регістр. Кнопка — це не «поверхня», а обведена зона з міткою.
+ */
+
+/* ============================ Кнопки ============================ */
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--sp-2);
+    height: var(--ctrl-h);
+    padding: 0 var(--sp-3);
+    background: transparent;
+    border: var(--line) solid var(--rule-ctrl);
+    color: var(--fg);
+    font-family: var(--f-mono);
+    font-size: var(--t-meta);
+    font-weight: var(--w-mono-b);
+    letter-spacing: var(--tr-mono);
+    text-transform: uppercase;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+        background-color var(--d-1) var(--ease),
+        border-color var(--d-1) var(--ease),
+        color var(--d-1) var(--ease);
+}
+
+/*
+ * Вимкнений стан — приглушення прозорістю, а не підміна кольору.
+ * Раніше тут задавався світлий color, і на залитій кнопці --primary
+ * (світлий фон) текст ставав невидимим: кнопка виглядала порожньою.
+ */
+.btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+}
+
+/* У контурних кнопок додатково гасимо межу */
+.btn:disabled:not(.btn--primary) {
+    color: var(--fg-ghost);
+    border-color: var(--rule);
+    opacity: 1;
+}
+
+/* Головна дія — суцільна інверсія. У монохромі це найгучніше, що є */
+.btn--primary {
+    background: var(--bg-inv);
+    border-color: var(--bg-inv);
+    color: var(--fg-inv);
+}
+
+.btn--primary:hover:not(:disabled) {
+    background: #ffffff;
+    border-color: #ffffff;
+}
+
+.btn--secondary:hover:not(:disabled) {
+    background: var(--bg-hover);
+    border-color: var(--fg);
+}
+
+.btn--ghost {
+    border-color: transparent;
+    color: var(--fg-mute);
+}
+
+.btn--ghost:hover:not(:disabled) {
+    color: var(--fg);
+    border-color: var(--rule-ctrl);
+}
+
+/*
+ * Небезпечна дія — єдине місце, де з'являється колір. Спочатку контур,
+ * під курсором заливка: дія не має спрацьовувати «на автоматі».
+ */
+.btn--danger {
+    border-color: var(--danger);
+    color: var(--danger);
+}
+
+.btn--danger:hover:not(:disabled) {
+    background: var(--danger);
+    border-color: var(--danger);
+    color: #ffffff;
+}
+
+.btn--sm {
+    height: var(--ctrl-h-sm);
+    padding: 0 var(--sp-2);
+    font-size: var(--t-micro);
+}
+
+.btn--lg {
+    height: var(--ctrl-h-lg);
+    padding: 0 var(--sp-4);
+    font-size: var(--t-data);
+}
+
+.btn--block {
+    width: 100%;
+}
+
+.btn--icon {
+    width: var(--ctrl-h);
+    padding: 0;
+}
+
+.btn--icon.btn--sm {
+    width: var(--ctrl-h-sm);
+}
+
+/* Індикатор роботи: механічний, покроковий, а не плавний */
+.btn__spinner {
+    width: 9px;
+    height: 9px;
+    border: var(--line-bold) solid currentColor;
+    border-right-color: transparent;
+    animation: spin 640ms var(--ease-step) infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* ============================ Поля ============================ */
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-2);
+}
+
+.field__label {
+    font-size: var(--t-micro);
+    font-weight: var(--w-mono-b);
+    letter-spacing: var(--tr-mono-wide);
+    text-transform: uppercase;
+    color: var(--fg-mute);
+}
+
+.input {
+    width: 100%;
+    height: var(--ctrl-h-lg);
+    padding: 0 var(--sp-3);
+    background: var(--bg-zone);
+    border: var(--line) solid var(--rule-ctrl);
+    color: var(--fg);
+    font-family: var(--f-mono);
+    font-size: var(--t-data);
+    transition: border-color var(--d-1) var(--ease);
+}
+
+.input::placeholder {
+    color: var(--fg-ghost);
+}
+
+.input:hover {
+    border-color: var(--ph-08);
+}
+
+.input:focus {
+    outline: none;
+    border-color: var(--fg);
+    box-shadow: inset 0 0 0 1px var(--fg);
+}
+
+.input[aria-invalid='true'] {
+    border-color: var(--danger);
+}
+
+.field__error {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--sp-2);
+    font-size: var(--t-meta);
+    color: var(--danger);
+}
+
+.field__hint {
+    font-size: var(--t-meta);
+    color: var(--fg-mute);
+}
+
+/* ============================ Зони ============================
+ * Замість «карток» — обведені зони. Заголовок зони відділений лінією,
+ * а не відступом: структура має бути видимою.
+ */
+
+.zone {
+    background: var(--bg-zone);
+    border: var(--line) solid var(--rule);
+}
+
+.zone__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-3);
+    min-height: 34px;
+    padding: 0 var(--sp-3);
+    border-bottom: var(--line) solid var(--rule);
+}
+
+.zone__title {
+    font-family: var(--f-mono);
+    font-size: var(--t-micro);
+    font-weight: var(--w-mono-b);
+    letter-spacing: var(--tr-mono-wide);
+    text-transform: uppercase;
+    color: var(--fg-dim);
+}
+
+.zone__body {
+    padding: var(--sp-3);
+}
+
+.zone__empty {
+    padding: var(--sp-6) var(--sp-3);
+    font-size: var(--t-data);
+    color: var(--fg-mute);
+    text-align: center;
+}
+
+/* ============================ Значки ============================
+ * Не пігулки. Прямокутна мітка з обведенням — як штамп на кресленні.
+ */
+
+.tag {
+    display: inline-flex;
+    align-items: center;
+    height: 18px;
+    padding: 0 var(--sp-2);
+    border: var(--line) solid var(--rule-ctrl);
+    font-size: var(--t-micro);
+    font-weight: var(--w-mono-b);
+    letter-spacing: var(--tr-mono);
+    text-transform: uppercase;
+    color: var(--fg-dim);
+    white-space: nowrap;
+}
+
+.tag--solid {
+    background: var(--bg-inv);
+    border-color: var(--bg-inv);
+    color: var(--fg-inv);
+}
+
+.tag--danger {
+    border-color: var(--danger);
+    color: var(--danger);
+}
+
+/* ============================ Таблиця ============================ */
+
+.table-wrap {
+    overflow-x: auto;
+    border: var(--line) solid var(--rule);
+}
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--t-data);
+}
+
+.table th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding: var(--sp-2) var(--sp-3);
+    background: var(--bg-raised);
+    border-bottom: var(--line) solid var(--rule-strong);
+    text-align: left;
+    font-size: var(--t-micro);
+    font-weight: var(--w-mono-b);
+    letter-spacing: var(--tr-mono-wide);
+    text-transform: uppercase;
+    color: var(--fg-mute);
+    white-space: nowrap;
+}
+
+.table td {
+    padding: var(--sp-2) var(--sp-3);
+    border-bottom: var(--line) solid var(--rule);
+    vertical-align: middle;
+}
+
+.table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.table tbody tr {
+    transition: background-color var(--d-1) var(--ease);
+}
+
+.table tbody tr:hover {
+    background: var(--bg-hover);
+}
+
+.table .numeric {
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+}
+
+/* ============================ Порожній стан ============================ */
+
+.empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--sp-3);
+    padding: var(--sp-7) var(--sp-4);
+    text-align: center;
+}
+
+.empty__title {
+    font-family: var(--f-display);
+    font-size: var(--t-h3);
+    font-weight: var(--w-display);
+    letter-spacing: var(--tr-display);
+    word-spacing: var(--ws-display);
+    text-transform: uppercase;
+}
+
+.empty__text {
+    max-width: 46ch;
+    font-size: var(--t-data);
+    color: var(--fg-mute);
+    line-height: var(--lh-text);
+}
+
+/* ============================ Скелетон ============================ */
+
+.skeleton {
+    background: repeating-linear-gradient(
+        90deg,
+        var(--ph-02) 0,
+        var(--ph-02) 6px,
+        transparent 6px,
+        transparent 12px
+    );
+    animation: sweep 900ms var(--ease-step) infinite;
+}
+
+@keyframes sweep {
+    to { background-position: 12px 0; }
+}
+
+/* ============================ Розкладка ============================ */
+
+.row {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+}
+
+.stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-3);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .skeleton {
+        animation: none;
+    }
+
+    .btn__spinner {
+        animation-duration: 1800ms;
+    }
+}

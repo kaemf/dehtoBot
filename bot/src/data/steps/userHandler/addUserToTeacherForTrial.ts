@@ -9,7 +9,7 @@ export default async function AddUserToTeacherForTrial(onTextMessage: Message, d
     onTextMessage('AdminAddUserToTeacherAndTrial_RespondTeacher', async(ctx, user, set, data) => {
         const users = await dbProcess.ShowAllUsers(),
             actualStudent = await dbProcess.ShowOneUser(parseInt(user['admin_tmp_usersoperation_user_id']))
-        let teachersReg = [], teachersKeyboard = [];
+        const teachersReg = [], teachersKeyboard = [];
 
         for (let i = 0; i < users.length; i++){
             if (users[i].role === 'teacher' && !users[i].registered_students?.includes(actualStudent)){
@@ -79,7 +79,7 @@ export default async function AddUserToTeacherForTrial(onTextMessage: Message, d
         if (CheckException.BackRoot(data)){
             const users = await dbProcess.ShowAllUsers(),
                 actualStudent = await dbProcess.ShowOneUser(parseInt(user['admin_tmp_usersoperation_user_id']))
-            let teachersKeyboard = []
+            const teachersKeyboard = []
 
             for (let i = 0; i < users.length; i++){
                 if (users[i].role === 'teacher' && !users[i].registered_students?.includes(actualStudent)){

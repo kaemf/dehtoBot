@@ -10,7 +10,7 @@
 //     return formattedWords.join(' ');
 // }
 
-export default function formattedName(name : String) : string {
+export default function formattedName(name : string) : string {
     return name.split(' ').map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()).join(' ')
 }
 

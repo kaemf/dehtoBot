@@ -22,7 +22,7 @@ export default async function CreateClub(onTextMessage: Message, onDocumentation
             await set('AP_title')(data.text);
 
             const users = await dbProcess.ShowAllUsers();
-            let keyboard = [];
+            const keyboard = [];
 
             for (let i = 0; i < users.length; i++){
                 if (users[i].role === 'teacher'){
@@ -57,7 +57,7 @@ export default async function CreateClub(onTextMessage: Message, onDocumentation
             }
             else{
                 const users = await dbProcess.ShowAllUsers();
-                let keyboard = [];
+                const keyboard = [];
 
                 for (let i = 0; i < users.length; i++){
                     if (users[i].role === 'teacher'){
@@ -79,7 +79,7 @@ export default async function CreateClub(onTextMessage: Message, onDocumentation
     onTextMessage('ADD_RespondDateAndGetCheckThis', async(ctx, user, set, data) => {
         if (CheckException.BackRoot(data)){
             const users = await dbProcess.ShowAllUsers();
-            let keyboard = [];
+            const keyboard = [];
 
             for (let i = 0; i < users.length; i++){
                 if (users[i].role === 'teacher'){
@@ -305,7 +305,7 @@ export default async function CreateClub(onTextMessage: Message, onDocumentation
 
                 case "Викладач":
                     const users = await dbProcess.ShowAllUsers();
-                    let keyboard = [];
+                    const keyboard = [];
 
                     for (let i = 0; i < users.length; i++){
                         if (users[i].role === 'teacher'){
@@ -423,7 +423,7 @@ export default async function CreateClub(onTextMessage: Message, onDocumentation
                     }
                     else{
                         const users = await dbProcess.ShowAllUsers();
-                        let keyboard = [];
+                        const keyboard = [];
                 
                         for (let i = 0; i < users.length; i++){
                             if (users[i].role === 'teacher'){
@@ -468,7 +468,7 @@ export default async function CreateClub(onTextMessage: Message, onDocumentation
                         },
                     })
                 
-                    await set('state')('ADD_CheckHandlerAndRoot');;
+                    await set('state')('ADD_CheckHandlerAndRoot');
                     break;
 
                 case "Час":

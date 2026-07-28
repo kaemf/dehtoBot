@@ -7,7 +7,7 @@ export default async function AddUserToTeacher(onTextMessage: Message, dbProcess
     onTextMessage('AdminAddUserToTeacher_RespondTeacher', async(ctx, user, set, data) => {
         const users = await dbProcess.ShowAllUsers(),
             actualStudent = await dbProcess.ShowOneUser(parseInt(user['admin_tmp_usersoperation_user_id']))
-        let teachersReg = [], teachersKeyboard = [];
+        const teachersReg = [], teachersKeyboard = [];
 
         for (let i = 0; i < users.length; i++){
             if (users[i].role === 'teacher' && !users[i].registered_students?.includes(actualStudent)){
@@ -77,7 +77,7 @@ export default async function AddUserToTeacher(onTextMessage: Message, dbProcess
         if (CheckException.BackRoot(data)){
             const _users = await dbProcess.ShowAllUsers(),
                 _actualStudent = await dbProcess.ShowOneUser(parseInt(user['admin_tmp_usersoperation_user_id']))
-            let _teachersKeyboard = []
+            const _teachersKeyboard = []
 
             for (let i = 0; i < _users.length; i++){
                 if (_users[i].role === 'teacher' && !_users[i].registered_students?.includes(_actualStudent)){

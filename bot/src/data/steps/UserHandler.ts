@@ -161,7 +161,7 @@ export default async function UserHandler(onTextMessage: Message, dbProcess: any
                 case "Додати на пробне":
                     const users = await dbProcess.ShowAllUsers(),
                         actualStudent = await dbProcess.ShowOneUser(parseInt(user['admin_tmp_usersoperation_user_id']))
-                    let teachersKeyboard = []
+                    const teachersKeyboard = []
 
                     for (let i = 0; i < users.length; i++){
                         if (users[i].role === 'teacher' && !users[i].registered_students?.includes(actualStudent) && !users[i].trial_students?.includes(actualStudent)){
@@ -183,7 +183,7 @@ export default async function UserHandler(onTextMessage: Message, dbProcess: any
                 case "Додати викладачеві":
                     const _users = await dbProcess.ShowAllUsers(),
                         _actualStudent = await dbProcess.ShowOneUser(parseInt(user['admin_tmp_usersoperation_user_id']))
-                    let _teachersKeyboard = []
+                    const _teachersKeyboard = []
 
                     for (let i = 0; i < _users.length; i++){
                         if (_users[i].role === 'teacher' && !_users[i].registered_students?.includes(_actualStudent)){

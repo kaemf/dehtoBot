@@ -43,7 +43,7 @@ export default async function TeacherHandler(onTextMessage: Message, dbProcess: 
             }
             else{
                 const teachers = await dbProcess.ShowAllUsers();
-                let teachersKeyboard = [];
+                const teachersKeyboard = [];
 
                 for (let i = 0; i < teachers.length; i++){
                     if (teachers[i].role === 'teacher'){
@@ -61,7 +61,7 @@ export default async function TeacherHandler(onTextMessage: Message, dbProcess: 
         }
         else{
             const teachers = await dbProcess.ShowAllUsers();
-            let teachersKeyboard = [];
+            const teachersKeyboard = [];
 
             for (let i = 0; i < teachers.length; i++){
                 if (teachers[i].role === 'teacher'){
@@ -81,7 +81,7 @@ export default async function TeacherHandler(onTextMessage: Message, dbProcess: 
     onTextMessage('AdminOurTeachersHandler', async(ctx, user, set, data) => {
         if (CheckException.BackRoot(data)){
             const teachers = await dbProcess.ShowAllUsers();
-            let teachersKeyboard = [];
+            const teachersKeyboard = [];
 
             for (let i = 0; i < teachers.length; i++){
                 if (teachers[i].role === 'teacher'){
@@ -111,7 +111,7 @@ export default async function TeacherHandler(onTextMessage: Message, dbProcess: 
                             ...(trialLessons?.length ? trialLessons : [])
                         ].filter((lesson: any) => Object.keys(lesson).length));
 
-                        let lastDateLoop = '', lessonProcess: IndividualArray = {}
+                        const lastDateLoop = '', lessonProcess: IndividualArray = {}
             
                         for (let i = 0; i < lessons.length; i++){
                             if (lastDateLoop === lessons[i]!.date) continue;
@@ -166,7 +166,7 @@ export default async function TeacherHandler(onTextMessage: Message, dbProcess: 
 
                 case "Показати усіх студентів викладача":
                     const teacherStudents = teacher!.registered_students;
-                    let teachersStudentsObjects = [],
+                    const teachersStudentsObjects = [],
                         teachersStudentsObjectsKeyboard = [];
                         
                     if (teacherStudents){
