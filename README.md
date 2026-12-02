@@ -1,143 +1,120 @@
+**English** | [Українська](README.uk.md) | [Русский](README.ru.md)
+
 # dehto
 
-Система управления языковой школой: Telegram-бот для учеников и преподавателей
-плюс веб-панель с тремя кабинетами — администратора, преподавателя и ученика.
+Management platform for a language school: a Telegram bot for students and teachers paired with a web portal containing three role-based dashboards (admin, teacher, and student).
 
-Записи на занятия, балансы в минутах, разговорные клубы, домашние задания,
-оплаты и служба поддержки живут в одной базе: что бы человек ни открыл — бота
-или сайт — он видит одни и те же данные.
+Lesson bookings, minute-based lesson balances, speaking clubs, homework, payments, and support chats share a single database — changes made in the bot or the web app appear immediately in both.
 
-**[→ Открыть демо](https://kaemf.github.io/dehtoBot/)** — вход выбором роли,
-данные вымышленные, бэкенд не нужен.
+**[Open live demo](https://kaemf.github.io/dehtoBot/)** — pick any role to sign in; uses fixture data in `localStorage`, no backend required.
 
-![Кабинет администратора](docs/screenshots/02-admin-overview.webp)
+![Admin dashboard](docs/screenshots/02-admin-overview.webp)
 
 ---
 
-## Что внутри
+## Stack & Scale
 
-| | |
+| Component | Details |
 |---|---|
-| **Бот** | TypeScript, Telegraf 4, MongoDB 6, Redis 4, Express 4 · 79 файлов, ~17 300 строк |
-| **Веб** | React 19, TypeScript, React Router 7, axios · 48 компонентов, ~6 200 строк |
-| **API** | 62 эндпоинта, авторизация через Telegram OAuth (`jose`, проверка подписи по JWKS) |
+| **Bot** | TypeScript, Telegraf 4, MongoDB 6, Redis 4, Express 4 · 79 files, ~17,300 LOC |
+| **Web** | React 19, TypeScript, React Router 7, axios · 48 components, ~6,200 LOC |
+| **API** | 62 endpoints, Telegram OAuth authentication (`jose`, JWKS signature verification) |
 
-Бот — основное приложение: он же поднимает HTTP API, которым пользуется веб.
-Отдельного сервера у панели нет.
+The bot process hosts the HTTP API consumed by the web portal — there is no separate API server.
 
-## Кабинеты
+## Dashboards
 
 <table>
 <tr>
 <td width="50%" valign="top">
-<strong>Администратор</strong><br><br>
-Сводка по школе, люди и роли, балансы, разговорные клубы, рассылка в Telegram,
-служба заботы. Поиск по имени, нику, telegram id и номеру телефона.
+<strong>Admin</strong><br><br>
+School overview, users and role assignments, minute balances, speaking clubs, Telegram broadcasts, and support inbox. Search across name, username, Telegram ID, and phone number.
 </td>
 <td width="50%" valign="top">
-<strong>Преподаватель</strong><br><br>
-Свой график, свои студенты, перенос и отмена занятий, выдача деЗаданий с
-проверкой. Чужих учеников не видит — фильтрация на сервере.
+<strong>Teacher</strong><br><br>
+Personal schedule, assigned students, lesson rescheduling and cancellations, homework assignment and review. Server-side scoping ensures teachers only see their own students.
 </td>
 </tr>
 <tr>
 <td valign="top">
-<strong>Ученик</strong><br><br>
-Свои занятия и запись на новые по свободным слотам, остаток минут, покупка
-пакетов и история платежей, домашние задания, клубы, обращения в поддержку.
+<strong>Student</strong><br><br>
+Scheduled lessons and booking from open slots, remaining minute balance, lesson packages and payment history, homework, speaking clubs, and support tickets.
 </td>
 <td valign="top" align="center">
-<strong>Мобильные</strong><br><br>
-Таблицы превращаются в карточки, навигация уходит в выдвижное меню.<br><br>
-<img src="docs/screenshots/07-mobile-users.webp" width="240" alt="Список пользователей на телефоне">
+<strong>Mobile</strong><br><br>
+Tables collapse into cards and navigation moves into a slide-out drawer.<br><br>
+<img src="docs/screenshots/07-mobile-users.webp" width="240" alt="Mobile user list">
 </td>
 </tr>
 </table>
 
 <p align="center">
-  <img src="docs/screenshots/04-teacher.webp" width="49%" alt="Кабинет преподавателя">
-  <img src="docs/screenshots/06-student-payments.webp" width="49%" alt="Оплаты ученика">
+  <img src="docs/screenshots/04-teacher.webp" width="49%" alt="Teacher dashboard">
+  <img src="docs/screenshots/06-student-payments.webp" width="49%" alt="Student payments">
 </p>
 
-## Как устроен доступ
+## Authentication & Authorization
 
-Паролей в системе нет вообще. Вход — через Telegram: виджет возвращает
-подписанный `id_token`, бэкенд проверяет подпись по публичным ключам
-`oauth.telegram.org`, сверяет `iss`, `aud` и `exp`, находит человека по telegram
-id и выдаёт свой JWT на сутки.
+There are no passwords in the system. Sign-in runs through Telegram: the login widget returns a signed `id_token`, the backend verifies the signature against `oauth.telegram.org` JWKS keys, checks `iss`, `aud`, and `exp`, looks up the user by Telegram ID, and issues a 24-hour JWT.
 
-Подтвердиться в Telegram может кто угодно, поэтому граница проходит по
-авторизации, а не по аутентификации: незнакомый telegram id не получает сессию,
-а роль из базы решает, какие эндпоинты доступны. Роль проверяется на каждом
-запросе.
+Because anyone can authenticate with Telegram, access control happens at the authorization boundary: unknown Telegram IDs do not receive a session, and the database role is checked on every request.
 
-Там, где роли мало, работает проверка владения. Преподаватель запрашивает
-«своих студентов» — сервер отдаёт закреплённых за ним, а не всех с фильтром на
-клиенте. Ученик запрашивает занятия — получает только собственные. Свободные
-слоты для записи тоже считает сервер: он знает чужие занятия и держит
-получасовой промежуток между ними, поэтому подменить время в запросе нельзя.
+Where role checks alone are not enough, ownership is enforced server-side. Teachers querying their students receive only records bound to their ID rather than a client-filtered list. Students only see their own lessons. Available booking slots are computed on the server using existing bookings and a 30-minute buffer between sessions, preventing forged booking timestamps.
 
-## Демо
+## Interactive Demo
 
-Витрина на GitHub Pages — та же самая сборка веба, только сеть подменена:
-axios-адаптер перехватывает запросы и отвечает из localStorage. Работает
-настоящий код интерфейса, а не отдельный макет.
+The GitHub Pages deployment runs the real web build with the network layer swapped out: a custom axios adapter intercepts API calls and reads/writes `localStorage`.
 
-Внутри 20 человек, 28 занятий, 6 клубов, деЗадания, платежи и переписка с
-поддержкой. Изменения сохраняются между перезагрузками — можно раздавать роли и
-править балансы; кнопка «Скинути демо» возвращает исходное состояние.
+It ships with 20 users, 28 lessons, 6 speaking clubs, homework items, payments, and support threads. Edits persist across page reloads (role changes, balance adjustments, etc.), with a reset button to restore initial fixtures.
 
 <p align="center">
-  <img src="docs/screenshots/01-login.webp" width="49%" alt="Вход в демо">
-  <img src="docs/screenshots/03-admin-users.webp" width="49%" alt="Пользователи">
+  <img src="docs/screenshots/01-login.webp" width="49%" alt="Demo login">
+  <img src="docs/screenshots/03-admin-users.webp" width="49%" alt="Users table">
 </p>
 
-Собирается автоматически — [`deploy-demo.yml`](.github/workflows/deploy-demo.yml).
-Ни адреса бэкенда, ни токенов в собранную витрину не попадает.
+Built and deployed automatically via [`deploy-demo.yml`](.github/workflows/deploy-demo.yml). No backend URLs or tokens are bundled into the demo build.
 
 ```bash
 cd web && npm ci && npm run build:demo
 ```
 
-## Запуск
+## Local Setup
 
-Бот и API:
+### Bot & API
 
 ```bash
 cd bot && npm install && cp .env.example .env
 ```
 
-Заполнить `.env`, дальше `npm run dev` (ts-node), `npm run build` (в `dist/`),
-`npm run prod` (сборка и запуск), `npm run lint`, `npm run format`.
+Fill in `.env`, then run:
 
-Пакетный менеджер — npm. `yarn.lock` удалён, yarn использовать не нужно.
+- `npm run dev` — development server (`ts-node`)
+- `npm run build` — compile to `dist/`
+- `npm run prod` — build and start
+- `npm run lint` / `npm run format`
 
-Веб:
+Use `npm` (`yarn.lock` has been removed).
+
+### Web Portal
 
 ```bash
 cd web && npm install && npm start
 ```
 
-Адрес API берётся из `REACT_APP_API_URL` (`src/config.ts`); по умолчанию
-`http://127.0.0.1:4000`, так что локально переменную можно не задавать. Для
-остальных окружений — `cp .env.example .env`.
+The API base URL is read from `REACT_APP_API_URL` (`src/config.ts`, defaults to `http://127.0.0.1:4000`). For non-local environments, copy `web/.env.example` to `web/.env`.
 
-Что нужно прописать для входа через Telegram:
+Required configuration for Telegram OAuth sign-in:
 
-- `TELEGRAM_CLIENT_ID` в `bot/.env` и `REACT_APP_TELEGRAM_CLIENT_ID` в `web/.env` —
-  Client ID бота из BotFather;
-- Allowed URLs в BotFather — домены, с которых открывается виджет (в проде HTTPS);
-- `WEB_ORIGIN` в `bot/.env` — origin, которому разрешён CORS.
+- `TELEGRAM_CLIENT_ID` in `bot/.env` and `REACT_APP_TELEGRAM_CLIENT_ID` in `web/.env` (from BotFather)
+- Allowed URLs configured in BotFather (HTTPS required in production)
+- `WEB_ORIGIN` in `bot/.env` for CORS
 
-Для Mini App внутри Telegram готов второй верификатор (`verifyTelegramInitData`),
-но к маршрутам он намеренно не подключён — там ключ выводится из токена бота.
+A separate Telegram Mini App verifier (`verifyTelegramInitData`) exists in the codebase but is intentionally not mounted on routes since it derives its key from the bot token.
 
-## Секреты
+## Secrets
 
-`.env`, `config.env` и `credentials.json` не коммитятся — см. `.gitignore`.
-Шаблоны переменных — `bot/.env.example` и `web/.env.example`.
+`.env`, `config.env`, and `credentials.json` are excluded via `.gitignore`. Templates are in `bot/.env.example` and `web/.env.example`.
 
-## Лицензия
+## License
 
-Проприетарная, коммерческое использование запрещено — [LICENSE](LICENSE).
-Код открыт для просмотра и оценки, не для применения.
+Proprietary — commercial use is prohibited ([LICENSE](LICENSE)). Source code is published for review and evaluation only.
