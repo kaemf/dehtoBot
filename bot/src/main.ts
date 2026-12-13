@@ -1,9 +1,5 @@
-// DehtoBot for Zhitomir Politechnical University
-// Developed by Yaroslav Volkivskyi (TheLaidSon)
-
-// Actual vDiploma
-
-// Main File
+// dehto Telegram Bot — Main Entry Point
+// Developed by Yaroslav Volkivskyi
 import * as schedule from 'node-schedule';
 import arch from './base/main/architecture';
 import Start from "./data/steps/Start";
