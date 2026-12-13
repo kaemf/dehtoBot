@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "ts-node src/main.ts",
     "build": "tsc",
+    "test": "npm run build && node --test tests/*.test.js",
     "start": "node dist/main.js",
     "prod": "npm run build && npm start",
     "lint": "eslint . --ext .ts",
